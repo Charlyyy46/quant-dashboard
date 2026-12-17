@@ -1,0 +1,2411 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>QUANT v4.3 · Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://s3.tradingview.com/tv.js"></script>
+<style>
+/* ==================== APPLE × CLAUDE DESIGN TOKENS ==================== */
+:root{
+  --bg:#f7f6f3;--card:#ffffff;--card2:#f1efe9;--ink:#1c1d1f;--mut:#6e6d68;
+  --ln:#e5e3dc;--ln2:#d4d1c7;--ac:#243447;--ac-ink:#ffffff;--ac2:#dde4ec;
+  --claude:#c96442;--ok:#2f7a53;--wr:#b47b26;--bd:#b84942;
+  --d1:#346db8;--d2:#2f8a5b;--d3:#c88f28;
+  --hd:rgba(28,35,43,0.94);
+  --sh-sm:0 1px 2px rgba(20,22,25,.04);
+  --sh-md:0 8px 28px rgba(20,22,25,.07);
+  --sh-lg:0 24px 60px rgba(15,18,22,.22);
+  box-sizing:border-box;
+}
+:root[data-theme="dark"]{
+  --bg:#111316;--card:#181b20;--card2:#1f232a;--ink:#eef0f3;--mut:#8f96a0;
+  --ln:rgba(255,255,255,0.085);--ln2:rgba(255,255,255,0.16);
+  --ac:#eef0f3;--ac-ink:#111316;--ac2:rgba(98,152,220,0.18);
+  --claude:#e0815f;--ok:#63b888;--wr:#dfb058;--bd:#e0766e;
+  --d1:#6298dc;--d2:#5ebc86;--d3:#e2b155;
+  --hd:rgba(17,19,22,0.88);
+  --sh-sm:0 1px 2px rgba(0,0,0,.28);
+  --sh-md:0 10px 30px rgba(0,0,0,.32);
+  --sh-lg:0 28px 72px rgba(0,0,0,.62);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:400 14.5px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+svg.ico{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:middle}
+svg.ico.sm{width:13.5px;height:13.5px}
+
+html.theme-fade body,html.theme-fade header,html.theme-fade .card,html.theme-fade .exk,
+html.theme-fade .modal-card,html.theme-fade .sim-box,html.theme-fade .wl-bar,html.theme-fade .ai-card,html.theme-fade .pick-card{
+  transition:background-color .22s ease,color .18s ease,border-color .22s ease!important;
+}
+
+/* ==================== STICKY FROSTED HEADER ==================== */
+header{
+  position:sticky;top:0;z-index:40;height:60px;padding:0 28px;
+  background:var(--hd);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);
+  border-bottom:1px solid rgba(255,255,255,0.08);color:#e9edf0;
+  display:flex;align-items:center;gap:20px;
+}
+.brand{font-weight:600;letter-spacing:.02em;font-size:15.5px;white-space:nowrap}
+.brand span{opacity:.52;font-weight:400;margin-left:7px;font-size:13px}
+nav{display:flex;gap:2px;height:100%;position:relative;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{
+  background:none;border:0;color:#9aa6b0;font:500 13.5px Inter,system-ui,sans-serif;
+  padding:0 14px;cursor:pointer;height:100%;white-space:nowrap;transition:color .18s ease;
+}
+nav button:hover,nav button.on{color:#fff}
+nav .nav-ind{
+  position:absolute;bottom:0;left:0;height:2px;background:#e9edf0;border-radius:2px 2px 0 0;
+  pointer-events:none;transition:transform .24s cubic-bezier(.22,1,.36,1),width .24s cubic-bezier(.22,1,.36,1);
+}
+.tl{margin-left:auto;display:flex;align-items:center;gap:8px}
+#sv{font-size:12px;color:#9aa6b0;opacity:0;transition:opacity .3s;white-space:nowrap;margin-right:2px}
+#sv.on{opacity:1}
+.hd-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;
+  font-size:11.5px;font-weight:600;letter-spacing:.03em;cursor:pointer;
+  background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);color:#e9edf0;white-space:nowrap;
+}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
+.dot.ok{background:#63b888}
+.dot.wr{background:#dfb058}
+.dot.bd{background:#e0766e}
+.tl button{
+  background:none;border:1px solid rgba(255,255,255,0.18);color:#dfe5ea;border-radius:8px;
+  padding:6px 11px;font:500 12.8px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;
+  transition:border-color .18s,color .18s,background-color .18s;display:inline-flex;align-items:center;gap:6px;
+}
+.tl button:hover{border-color:#9aa6b0;color:#fff;background:rgba(255,255,255,0.07)}
+.tl button.run-btn{background:var(--claude);border-color:var(--claude);color:#fff;font-weight:600}
+.tl button.run-btn:hover{filter:brightness(1.08)}
+.spin{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ==================== LIVE RUN BANNER ==================== */
+.run-banner{
+  background:color-mix(in srgb,var(--claude) 12%,var(--card));
+  border-bottom:1px solid color-mix(in srgb,var(--claude) 35%,var(--ln));
+  padding:9px 28px;font-size:13px;display:flex;align-items:center;gap:10px;color:var(--ink);
+}
+
+/* ==================== MAIN LAYOUT & ZERO-FLICKER TABS ==================== */
+main{max-width:1580px;margin:0 auto;padding:24px 32px 72px}
+.pg{display:none;opacity:0}
+.pg.on{display:block;animation:pgFade .15s ease forwards}
+@keyframes pgFade{from{opacity:0}to{opacity:1}}
+
+.rh{display:flex;align-items:baseline;gap:12px;margin:0 0 16px;flex-wrap:wrap}
+.rh h2{margin:0;font-size:20px;font-weight:600;letter-spacing:-.015em;color:var(--ink)}
+.rh .sub{color:var(--mut);font-size:13px}
+
+.card{
+  background:var(--card);border:1px solid var(--ln);border-radius:14px;
+  padding:20px 22px;box-shadow:var(--sh-sm);
+}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.sh h3{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--ink);display:inline-flex;align-items:center;gap:7px}
+.sh .sub{font-size:12.5px;color:var(--mut)}
+.grid{display:grid;gap:18px;margin-bottom:18px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g-scan{grid-template-columns:1.45fr 1fr;align-items:start}
+
+/* Chips, Segmented Controls, Inputs */
+.ch{
+  font:500 12.5px Inter,system-ui,sans-serif;padding:6px 12px;border:1px solid var(--ln);
+  background:var(--card);color:var(--ink);border-radius:99px;cursor:pointer;
+  transition:border-color .16s,background .16s,transform .1s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  text-decoration:none;
+}
+.ch:hover{border-color:var(--ln2);background:var(--card2)}
+.ch:active{transform:scale(.98)}
+.ch.on{background:var(--ac);border-color:var(--ac);color:var(--ac-ink);font-weight:600}
+.ch.claude{background:var(--claude);border-color:var(--claude);color:#fff;font-weight:600}
+.ch.claude:hover{filter:brightness(1.06)}
+.ch.sm{padding:4px 10px;font-size:12px}
+
+.fp-seg{
+  display:inline-flex;align-items:center;background:var(--card2);
+  padding:3px;border-radius:99px;border:1px solid var(--ln);gap:2px;
+}
+.fp-seg button{
+  border:0;background:transparent;color:var(--mut);font:500 12.5px Inter,system-ui,sans-serif;
+  padding:4px 11px;border-radius:99px;cursor:pointer;white-space:nowrap;
+  transition:background-color .16s,color .16s,box-shadow .16s;
+}
+.fp-seg button:hover{color:var(--ink)}
+.fp-seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--sh-sm)}
+
+.inp{
+  font:inherit;font-size:13px;padding:6px 11px;border:1px solid var(--ln);
+  border-radius:8px;background:var(--bg);color:var(--ink);outline:0;
+}
+.inp:focus{border-color:var(--ac);background:var(--card)}
+.inp.pill{border-radius:99px}
+
+.st-pill{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;
+  font-size:11.5px;font-weight:600;letter-spacing:.02em;white-space:nowrap;
+  background:var(--bg);border:1px solid var(--ln);color:var(--mut);
+}
+.st-pill.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,var(--ln));background:color-mix(in srgb,var(--ok) 9%,var(--card))}
+.st-pill.wr{color:var(--wr);border-color:color-mix(in srgb,var(--wr) 35%,var(--ln));background:color-mix(in srgb,var(--wr) 9%,var(--card))}
+.st-pill.bd{color:var(--bd);border-color:color-mix(in srgb,var(--bd) 35%,var(--ln));background:color-mix(in srgb,var(--bd) 9%,var(--card))}
+.st-pill.d1{color:var(--d1);border-color:color-mix(in srgb,var(--d1) 35%,var(--ln));background:color-mix(in srgb,var(--d1) 9%,var(--card))}
+.st-pill.claude{color:var(--claude);border-color:color-mix(in srgb,var(--claude) 38%,var(--ln));background:color-mix(in srgb,var(--claude) 10%,var(--card))}
+
+.track{height:6px;width:100%;background:var(--card2);border-radius:99px;overflow:hidden;position:relative}
+.fill{height:100%;border-radius:99px;transition:width .35s cubic-bezier(.22,1,.36,1)}
+.fill.ok{background:var(--ok)}
+.fill.wr{background:var(--wr)}
+.fill.bd{background:var(--bd)}
+.fill.d1{background:var(--d1)}
+.nt{margin-top:10px;font-size:12.5px;color:var(--mut);line-height:1.45}
+
+/* ==================== RADAR IA EXPRESS (CLAUDE ACCENT CARD) ==================== */
+.ai-card{
+  background:linear-gradient(135deg,var(--card) 0%,color-mix(in srgb,var(--claude) 4.5%,var(--card)) 100%);
+  border:1px solid color-mix(in srgb,var(--claude) 32%,var(--ln));
+  border-left:4px solid var(--claude);
+  border-radius:14px;padding:20px 22px;margin-bottom:18px;box-shadow:var(--sh-sm);
+}
+.ai-headline{font-size:15.5px;font-weight:600;color:var(--ink);margin:0 0 8px;letter-spacing:-.01em}
+.ai-dir{margin:0 0 14px;padding-left:18px;font-size:13.2px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.ai-dir b{color:var(--ink)}
+.picks-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.pick-card{
+  background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:13px 14px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:9px;
+  box-shadow:var(--sh-sm);transition:border-color .18s,transform .18s;
+}
+.pick-card:hover{border-color:color-mix(in srgb,var(--claude) 45%,var(--ln));transform:translateY(-1px)}
+.pick-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.pick-tk{font-size:16px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+.pick-thesis{font-size:12.3px;color:var(--mut);line-height:1.42}
+.pick-nums{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 9px;
+  background:var(--bg);border:1px solid var(--ln);border-radius:8px;font-size:11.8px;font-variant-numeric:tabular-nums;
+}
+.pick-nums small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.pick-nums b{font-weight:600;color:var(--ink)}
+.pick-acts{display:flex;gap:6px}
+.pick-acts .ch{flex:1;justify-content:center;padding:5px 8px;font-size:12px}
+
+.ai-ask-row{
+  display:flex;gap:8px;align-items:center;padding-top:12px;border-top:1px solid var(--ln);
+}
+.ai-ask-row input{flex:1}
+.ai-reply{
+  margin-top:10px;padding:11px 14px;border-radius:10px;
+  background:var(--bg);border:1px solid var(--ln);font-size:13px;line-height:1.5;color:var(--ink);
+}
+
+/* ==================== TAB 1: ASYMMETRIC BENTO GRID ==================== */
+.exg{display:grid;grid-template-columns:1.35fr repeat(3,1fr);gap:14px;align-items:stretch;margin-bottom:18px}
+.exk{
+  background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px 18px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:8px;
+  font-variant-numeric:tabular-nums;min-width:0;box-shadow:var(--sh-sm);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s;
+}
+.exk:hover{transform:translateY(-2px);box-shadow:var(--sh-md);border-color:color-mix(in srgb,var(--ac) 30%,var(--ln))}
+.exk.clk{cursor:pointer}
+.exk-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.exk small{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.exk b.val{font-size:27px;font-weight:500;letter-spacing:-.025em;line-height:1.1;color:var(--ink)}
+.exk .exd{font-size:12.5px;color:var(--mut)}
+
+.exk.hero-kpi{
+  grid-row:span 2;padding:20px 22px;border-left:4px solid var(--ok);
+  background:linear-gradient(135deg,var(--card) 0%,color-mix(in srgb,var(--ok) 5%,var(--card)) 100%);
+}
+.exk.hero-kpi.bd{
+  border-left-color:var(--bd);
+  background:linear-gradient(135deg,var(--card) 0%,color-mix(in srgb,var(--bd) 5%,var(--card)) 100%);
+}
+.hero-status{font-size:38px;font-weight:600;letter-spacing:-.03em;line-height:1.05;margin:6px 0 2px}
+.hero-status.ok{color:var(--ok)}
+.hero-status.bd{color:var(--bd)}
+.hero-sub{font-size:13px;color:var(--mut);margin-bottom:10px}
+.cond-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cond-pills .st-pill{font-size:11px;padding:2px 8px}
+
+/* Briefing & Editable Logbook */
+.brief-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:13.8px}
+.brief-list li{line-height:1.5}
+.matrix-container{display:flex;flex-direction:column;gap:8px}
+.matrix-row{
+  display:grid;grid-template-columns:120px 88px 1fr 118px 26px;gap:7px;align-items:center;
+  background:var(--bg);border:1px solid var(--ln);padding:6px 9px;border-radius:10px;
+}
+.matrix-row select,.matrix-row input{
+  width:100%;font:inherit;font-size:12.5px;padding:5px 7px;border:1px solid var(--ln);
+  border-radius:7px;background:var(--card);color:var(--ink);outline:0;
+}
+.matrix-row select{font-weight:600}
+.matrix-row select.t-op{color:var(--ok)}
+.matrix-row select.t-al{color:var(--bd)}
+.matrix-row select.t-re{color:var(--wr)}
+.matrix-row select.t-ej{color:var(--d1)}
+.del-x{
+  background:none;border:0;color:var(--mut);cursor:pointer;
+  width:26px;height:26px;border-radius:6px;display:grid;place-items:center;
+}
+.del-x:hover{color:var(--bd);background:color-mix(in srgb,var(--bd) 12%,transparent)}
+
+/* ==================== TAB 2: WATCHLIST BAR & TRADINGVIEW PRO ==================== */
+.wl-bar{
+  background:var(--card);border:1px solid var(--ln);border-radius:14px;
+  padding:14px 18px;margin-bottom:16px;box-shadow:var(--sh-sm);display:flex;flex-direction:column;gap:10px;
+}
+.wl-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wl-lbl{
+  font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--mut);min-width:148px;
+}
+.wl-pill{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;
+  border:1px solid var(--ln);background:var(--bg);color:var(--ink);font:500 12.2px Inter,system-ui,sans-serif;
+  cursor:pointer;transition:all .14s;
+}
+.wl-pill:hover{border-color:var(--ln2);background:var(--card2)}
+.wl-pill.on{background:var(--ac);border-color:var(--ac);color:var(--ac-ink);font-weight:600}
+.wl-pill .rm{display:inline-flex;align-items:center;opacity:.6;margin-left:2px}
+.wl-pill .rm:hover{opacity:1;color:var(--bd)}
+
+.mirror-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:9px 13px;margin-bottom:12px;border-radius:10px;font-size:12.5px;
+  background:color-mix(in srgb,var(--wr) 10%,var(--card));
+  border:1px solid color-mix(in srgb,var(--wr) 36%,var(--ln));color:var(--ink);
+}
+.tv-card{padding:16px 18px;margin-bottom:18px}
+.tv-stage{height:500px;width:100%;border-radius:10px;overflow:hidden;border:1px solid var(--ln);background:var(--bg)}
+.tv-stage > div{height:100%;width:100%}
+
+/* Tables */
+.tbl-scr{overflow-x:auto}
+.utb{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.utb th{
+  font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);
+  font-weight:600;padding:8px 9px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap;
+}
+.utb th:first-child,.utb td:first-child{text-align:left}
+.utb td{padding:8.5px 9px;border-bottom:1px solid color-mix(in srgb,var(--ln) 70%,transparent);text-align:right;white-space:nowrap}
+.utb tbody tr.clk{cursor:pointer}
+.utb tbody tr:hover td{background:var(--bg)}
+.utb tbody tr.sel td{background:color-mix(in srgb,var(--claude) 9%,var(--card))}
+.utb tbody tr:last-child td{border-bottom:0}
+.rs-wrap{display:inline-flex;align-items:center;justify-content:flex-end;gap:7px}
+.rs-track{width:46px;height:5px;background:var(--card2);border-radius:99px;position:relative;overflow:hidden}
+.rs-mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--ln2)}
+.rs-fill{position:absolute;top:0;bottom:0;border-radius:99px}
+
+/* Position Sizer */
+.sim-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.fld label{display:block;font-size:11.5px;font-weight:600;color:var(--mut);margin-bottom:4px}
+.fld input,.fld select,.fld textarea{
+  width:100%;font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--ln);
+  border-radius:8px;background:var(--bg);color:var(--ink);outline:0;
+}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--ac);background:var(--card)}
+.sim-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.sim-box{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font-variant-numeric:tabular-nums}
+.sim-box small{display:block;font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.sim-box b{display:block;font-size:16.5px;font-weight:600;margin-top:2px;color:var(--ink)}
+.sim-box span{font-size:11.5px;color:var(--mut)}
+
+/* ==================== TAB 3: PORTAFOLIO GBM+ ==================== */
+.gbm-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.gbm-k{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:13px 15px;box-shadow:var(--sh-sm)}
+.gbm-k small{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:5px}
+.gbm-k .in-ed{
+  width:100%;font:600 17px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:7px;padding:4px 8px;outline:0;
+}
+.gbm-k .in-ed:focus{border-color:var(--ac);background:var(--card)}
+.gbm-k b.ro{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.tbl-inp{
+  font:inherit;font-size:12.5px;padding:4px 7px;border:1px solid transparent;border-radius:6px;
+  background:transparent;color:var(--ink);outline:0;width:100%;
+}
+.tbl-inp:hover,.tbl-inp:focus{background:var(--bg);border-color:var(--ln)}
+.chk-list{display:flex;flex-direction:column;gap:8px}
+.chk-item{
+  display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border-radius:9px;
+  background:var(--bg);border:1px solid var(--ln);font-size:13px;cursor:pointer;
+}
+.chk-item input{margin-top:3px;accent-color:var(--ok)}
+.chk-ready{
+  margin-top:10px;padding:10px 12px;border-radius:9px;font-size:13px;font-weight:600;
+  background:color-mix(in srgb,var(--ok) 11%,var(--card));
+  border:1px solid color-mix(in srgb,var(--ok) 35%,var(--ln));color:var(--ok);
+  display:flex;align-items:center;gap:8px;
+}
+
+/* ==================== TAB 4 & 5: RISK, CHART, MOTOR ==================== */
+.calm-empty{
+  display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:12px;
+  background:var(--bg);border:1px solid var(--ln);font-size:13.5px;
+}
+.cv-box{height:290px;position:relative}
+.ev-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ev-list li{
+  padding:9px 12px;border-radius:9px;background:var(--bg);border:1px solid var(--ln);
+  font-size:13px;display:flex;align-items:flex-start;gap:8px;
+}
+.rule-card{
+  background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:14px 16px;
+}
+.rule-card small{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.rule-card b{display:block;font-size:16.5px;font-weight:600;margin:4px 0 3px;color:var(--ink)}
+.rule-card span{font-size:12.5px;color:var(--mut)}
+
+/* ==================== MODALS (CONEXIONES, RUN BOT, FULLSCREEN TV) ==================== */
+.modal-bg{
+  position:fixed;inset:0;z-index:80;background:rgba(12,14,18,.5);
+  backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+}
+.modal-card{
+  width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--card);
+  border:1px solid var(--ln2);border-radius:16px;box-shadow:var(--sh-lg);
+}
+.modal-hd{
+  padding:15px 20px;border-bottom:1px solid var(--ln);display:flex;align-items:center;
+  justify-content:space-between;background:var(--bg);
+}
+.modal-hd b{font-size:15.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.modal-bd{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.modal-sec{padding:13px 15px;border-radius:12px;background:var(--bg);border:1px solid var(--ln);display:flex;flex-direction:column;gap:10px}
+.modal-sec-t{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.fb-msg{padding:10px 12px;border-radius:9px;font-size:12.8px;border:1px solid var(--ln);line-height:1.45}
+.fb-msg.ok{background:color-mix(in srgb,var(--ok) 10%,var(--card));border-color:color-mix(in srgb,var(--ok) 35%,var(--ln));color:var(--ok)}
+.fb-msg.bd{background:color-mix(in srgb,var(--bd) 10%,var(--card));border-color:color-mix(in srgb,var(--bd) 35%,var(--ln));color:var(--bd)}
+.fb-msg.wr{background:color-mix(in srgb,var(--wr) 10%,var(--card));border-color:color-mix(in srgb,var(--wr) 35%,var(--ln));color:var(--wr)}
+
+.mx{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column}
+.mxh{
+  display:flex;align-items:center;gap:12px;padding:12px 26px;
+  border-bottom:1px solid var(--ln);background:var(--card);
+}
+.mxtt{margin-right:auto}
+.mxtt b{font-size:16.5px;font-weight:600}
+.mxtt span{font-size:12.5px;color:var(--mut);margin-left:8px}
+.mxbody{flex:1;padding:16px 24px;overflow:hidden}
+.mx-tv{height:86vh;width:100%;border-radius:12px;overflow:hidden;border:1px solid var(--ln)}
+.mx-tv > div{height:100%;width:100%}
+
+/* ==================== RESPONSIVE ==================== */
+@media(max-width:1280px){
+  .picks-grid{grid-template-columns:repeat(2,1fr)}
+  .exg{grid-template-columns:1fr 1fr}
+  .exk.hero-kpi{grid-column:span 2;grid-row:span 1}
+  .g-scan{grid-template-columns:1fr}
+  .gbm-kpis{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:900px){
+  header,main{padding-left:14px;padding-right:14px}
+  .brand span,.hd-badge{display:none}
+  .g2,.g3{grid-template-columns:1fr}
+  .matrix-row{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .picks-grid,.exg,.gbm-kpis,.sim-form,.sim-grid{grid-template-columns:1fr}
+  .exk.hero-kpi{grid-column:span 1}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== STICKY HEADER ==================== -->
+<header>
+  <div class="brand">QUANT<span>v4.3 Command Center</span></div>
+  <nav id="main-nav">
+    <button type="button" data-p="v-ov" class="on">Resumen</button>
+    <button type="button" data-p="v-scan">Escáner y Gráfica</button>
+    <button type="button" data-p="v-gbm">Portafolio GBM+</button>
+    <button type="button" data-p="v-risk">Posiciones y Riesgo</button>
+    <button type="button" data-p="v-eng">Motor v4.3</button>
+    <span class="nav-ind" id="nav-ind"></span>
+  </nav>
+  <div class="tl">
+    <span id="sv">Guardado</span>
+    <span class="hd-badge" id="hd-status" title="Estado de conexión GitHub"><span class="dot wr" id="hd-dot"></span><span id="hd-txt">Modo Demo</span></span>
+    <button type="button" class="run-btn" id="btn-run-bot">
+      <svg class="ico sm" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      <span>Correr Bot</span>
+    </button>
+    <button type="button" id="btn-sync" title="Sincronizar GitHub">
+      <svg class="ico sm" id="sync-ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+    </button>
+    <button type="button" id="btn-theme" title="Cambiar tema">
+      <span id="theme-ico"></span>
+      <span id="theme-lbl">Oscuro</span>
+    </button>
+    <button type="button" id="btn-gh">
+      <svg class="ico sm" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      <span>Conexiones</span>
+    </button>
+  </div>
+</header>
+
+<!-- Live Workflow Polling Banner -->
+<div class="run-banner" id="run-banner" hidden>
+  <svg class="ico sm spin" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+  <b id="run-banner-txt">Ejecutando Motor QUANT v4.3 en GitHub Actions…</b>
+  <span style="margin-left:auto;font-size:12px;color:var(--mut)" id="run-banner-sub">Consultando estado…</span>
+</div>
+
+<main>
+  <!-- ==================== TAB 1: RESUMEN (v-ov) ==================== -->
+  <section class="pg on" id="v-ov">
+    <div class="rh">
+      <h2>Resumen ejecutivo</h2>
+      <span class="sub" id="ov-sub">Sesión 2026-12-14 · Modo PAPER</span>
+    </div>
+
+    <!-- RADAR IA EXPRESS -->
+    <div class="ai-card">
+      <div class="sh" style="margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">
+          <h3>
+            <svg class="ico" style="color:var(--claude)" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 10.5l-5.8 1.9L12 18.5l-1.9-6.1L4 10.5l6.1-1.7L12 3z"/></svg>
+            Radar IA Express
+          </h3>
+          <span class="st-pill claude" id="ai-mode-pill">Motor Cuantitativo Instantáneo</span>
+          <span class="sub" id="ai-stamp">Pre-simulado para decisión rápida</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="ch sm claude" id="btn-ai-run">
+            <svg class="ico sm" id="ai-spin" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 10.5l-5.8 1.9L12 18.5l-1.9-6.1L4 10.5l6.1-1.7L12 3z"/></svg>
+            <span>Re-analizar con IA</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="ai-headline" id="ai-headline">Semáforo en ROJO: liquidez protegida en Alpaca Paper y vigilancia táctica en GBM+.</div>
+      <ul class="ai-dir" id="ai-dir"></ul>
+
+      <div class="picks-grid" id="ai-picks"></div>
+
+      <div class="ai-ask-row">
+        <input type="text" class="inp pill" id="ai-ask-inp" placeholder="Consulta rápida al Mentor IA (ej. ¿Conviene entrar hoy a WALMEX o NVDA?)">
+        <button type="button" class="ch sm on" id="btn-ai-ask">Consultar</button>
+      </div>
+      <div class="ai-reply" id="ai-reply" hidden></div>
+    </div>
+
+    <!-- Asymmetric Bento Grid -->
+    <div class="exg">
+      <!-- Hero Card (spans 2 rows) -->
+      <div class="exk hero-kpi bd" id="hero-card">
+        <div>
+          <div class="exk-top">
+            <small>SEMÁFORO MACRO · MOTOR v4.3</small>
+            <span class="st-pill bd" id="hero-pill">MANOS QUIETAS</span>
+          </div>
+          <div class="hero-status bd" id="hero-status">ROJO</div>
+          <div class="hero-sub" id="hero-sub">Sin nuevas compras hasta cumplir las 5 condiciones</div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:5px">
+            <span>Proximidad al Verde</span>
+            <span id="ready-cnt">1 / 5 condiciones</span>
+          </div>
+          <div class="track"><div class="fill bd" id="ready-bar" style="width:20%"></div></div>
+          <div class="cond-pills" id="cond-pills"></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--ln)">
+          <span class="st-pill ok" id="hero-cb">Circuit Breaker: Inactivo</span>
+          <span class="st-pill" id="hero-risk">Riesgo: 100% (1.5%/trade)</span>
+        </div>
+      </div>
+
+      <div class="exk">
+        <div class="exk-top"><small>Capital Paper</small><span class="st-pill d1" id="kpi-dd-pill">DD 0.00%</span></div>
+        <b class="val" id="kpi-eq">$100,000.00</b>
+        <div class="exd" id="kpi-cash-sub">Efectivo: $100,000.00 (100.0%)</div>
+      </div>
+
+      <div class="exk">
+        <div class="exk-top"><small>Amplitud del Mercado</small><span class="st-pill bd" id="kpi-amp-pill">Mín 55%</span></div>
+        <b class="val" id="kpi-amp">0.0%</b>
+        <div>
+          <div class="track"><div class="fill bd" id="kpi-amp-bar" style="width:0%"></div></div>
+          <div class="exd" style="margin-top:5px">Activos sobre su EMA 50</div>
+        </div>
+      </div>
+
+      <div class="exk">
+        <div class="exk-top"><small>VIX &amp; Ratio 20d</small><span class="st-pill bd" id="kpi-vix-pill">Tope &le; 24</span></div>
+        <b class="val" id="kpi-vix">24.61</b>
+        <div class="exd" id="kpi-vr">Ratio 20d: 1.02 (máx 1.18)</div>
+      </div>
+
+      <div class="exk clk" id="card-goto-risk" title="Ver Posiciones y Riesgo">
+        <div class="exk-top"><small>Posiciones Abiertas</small><span class="st-pill ok" id="kpi-pos-pill">100% efectivo</span></div>
+        <b class="val" id="kpi-pos">0 / 4</b>
+        <div class="exd" id="kpi-pos-sub">Sin exposición direccional</div>
+      </div>
+
+      <div class="exk clk" id="card-leader" title="Clic para abrir su gráfica">
+        <div class="exk-top"><small>Líder RS 20d</small><span class="st-pill ok" id="kpi-ldr-rs">+1.9%</span></div>
+        <b class="val" id="kpi-ldr">GLD</b>
+        <div class="exd">Clic para abrir gráfica</div>
+      </div>
+
+      <div class="exk">
+        <div class="exk-top"><small>Última Sesión</small><span class="st-pill" id="kpi-mode-pill">PAPER</span></div>
+        <b class="val" style="font-size:21px" id="kpi-date">2026-12-14</b>
+        <div class="exd" id="kpi-upd">2026-12-15 01:43 UTC</div>
+      </div>
+    </div>
+
+    <!-- Bottom 2-Column Grid -->
+    <div class="grid g2">
+      <div class="card">
+        <div class="sh">
+          <h3>Lectura Ejecutiva del Día</h3>
+          <button type="button" class="ch sm" id="btn-copy-brief">Copiar resumen</button>
+        </div>
+        <ul class="brief-list" id="brief-list"></ul>
+        <div class="nt">Lectura determinista generada con los datos de <code>bot_status.json</code> y <code>bot_state.json</code>.</div>
+      </div>
+
+      <div class="card">
+        <div class="sh">
+          <div>
+            <h3>Bitácora del Operador</h3>
+            <span class="sub">Auto-guardada en este navegador</span>
+          </div>
+          <button type="button" class="ch sm" id="btn-add-note">
+            <svg class="ico sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Agregar nota</span>
+          </button>
+        </div>
+        <div class="matrix-container" id="notes-box"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: ESCÁNER Y GRÁFICA (v-scan) ==================== -->
+  <section class="pg" id="v-scan">
+    <div class="rh">
+      <h2>Escáner y Gráfica Pro</h2>
+      <span class="sub">12 activos del Motor v4.3 + Watchlist libre con resolución automática de espejos BMV</span>
+    </div>
+
+    <div class="wl-bar">
+      <div class="wl-row">
+        <span class="wl-lbl">Motor v4.3 (12 USA)</span>
+        <div class="wl-row" id="wl-bot"></div>
+      </div>
+      <div class="wl-row" style="padding-top:8px;border-top:1px solid var(--ln)">
+        <span class="wl-lbl">Watchlist Libre (GBM+)</span>
+        <div class="wl-row" id="wl-custom"></div>
+        <div style="display:inline-flex;gap:6px;margin-left:auto">
+          <input type="text" class="inp pill" id="inp-add-tk" placeholder="+ Ticker (ej. AMZN, WALMEX*)" style="width:210px">
+          <button type="button" class="ch sm on" id="btn-add-tk">Abrir</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card tv-card">
+      <div class="sh" style="margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">
+          <h3 id="tv-title" class="num">GLD</h3>
+          <span class="st-pill" id="tv-badge">Motor v4.3</span>
+          <span class="num" style="font-size:12.8px;color:var(--mut)" id="tv-meta"></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+          <div class="fp-seg" id="seg-tf">
+            <button type="button" data-tf="15">15m</button>
+            <button type="button" data-tf="60">1H</button>
+            <button type="button" data-tf="D" class="on">1D</button>
+            <button type="button" data-tf="W">1S</button>
+          </div>
+          <button type="button" class="ch sm on" id="btn-tv-ind">EMAs 20/50/200 + RSI</button>
+          <a class="ch sm" id="lnk-tv-ext" href="https://www.tradingview.com/chart/?symbol=AMEX%3AGLD" target="_blank" rel="noopener">
+            <svg class="ico sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <span>Abrir en TradingView</span>
+          </a>
+          <button type="button" class="ch sm" id="btn-tv-fs">
+            <svg class="ico sm" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span>Pantalla completa</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mirror Notice Bar for BMV symbols -->
+      <div class="mirror-bar" id="mirror-bar" hidden>
+        <div style="display:flex;align-items:center;gap:8px">
+          <svg class="ico sm" style="color:var(--wr)" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span id="mirror-txt">Mostrando espejo USD dentro del widget. Confirma siempre el precio exacto en MXN dentro de GBM+.</span>
+        </div>
+        <a class="ch sm" id="mirror-lnk" href="#" target="_blank" rel="noopener">
+          <svg class="ico sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span>Abrir gráfica nativa BMV en TradingView</span>
+        </a>
+      </div>
+
+      <div class="tv-stage"><div id="tv-container"></div></div>
+    </div>
+
+    <div class="grid g-scan">
+      <div class="card">
+        <div class="sh">
+          <div>
+            <h3>Escáner del Universo (12 Activos)</h3>
+            <span class="sub">Clic en una fila para cargar su gráfica y llenar el Simulador</span>
+          </div>
+          <input type="search" class="inp pill" id="scan-q" placeholder="Buscar ticker…" style="width:145px">
+        </div>
+        <div style="margin-bottom:12px">
+          <div class="fp-seg" id="seg-sec">
+            <button type="button" data-s="ALL" class="on">Todos</button>
+            <button type="button" data-s="TECH">TECH</button>
+            <button type="button" data-s="MERCADO">MERCADO</button>
+            <button type="button" data-s="METALES">METALES</button>
+            <button type="button" data-s="FINANZAS">FINANZAS</button>
+          </div>
+        </div>
+        <div class="tbl-scr">
+          <table class="utb">
+            <thead>
+              <tr><th>Ticker</th><th>Sector</th><th>Cierre</th><th>RSI</th><th>RS 20d</th><th>Setup</th><th>SL est.</th><th>TP est.</th></tr>
+            </thead>
+            <tbody id="scan-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Position Sizer -->
+      <div class="card" id="sizer-card">
+        <div class="sh" style="margin-bottom:10px">
+          <div>
+            <h3>Simulador de Tamaño (Motor v4.3)</h3>
+            <span class="sub">Cálculo exacto de acciones enteras, riesgo y R:R</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+          <button type="button" class="ch sm" id="sim-pre-paper">Cuenta Paper</button>
+          <button type="button" class="ch sm" id="sim-pre-10k">Escala $10,000 USD</button>
+          <button type="button" class="ch sm" id="sim-pre-custom">Personalizado</button>
+        </div>
+        <div class="sim-form">
+          <div class="fld"><label>Capital (USD)</label><input type="number" id="sim-cap" value="100000" step="100"></div>
+          <div class="fld"><label>Ticker</label><input type="text" id="sim-tk" value="GLD"></div>
+          <div class="fld"><label>Precio Entrada ($)</label><input type="number" id="sim-en" value="246.80" step="0.01"></div>
+          <div class="fld"><label>Stop Loss ($)</label><input type="number" id="sim-sl" value="239.40" step="0.01"></div>
+          <div class="fld"><label>Take Profit ($)</label><input type="number" id="sim-tp" value="265.30" step="0.01"></div>
+          <div class="fld"><label>Riesgo % (def. 1.5)</label><input type="number" id="sim-rk" value="1.5" step="0.1"></div>
+          <div class="fld" style="grid-column:span 2"><label>Tope Peso por Activo % (def. 30)</label><input type="number" id="sim-mw" value="30" step="1"></div>
+        </div>
+        <div class="sim-grid">
+          <div class="sim-box"><small>Acciones Sugeridas</small><b id="so-qty">0 acc</b><span id="so-lim">Lím +1.5%: $0.00</span></div>
+          <div class="sim-box"><small>Inversión Total</small><b id="so-inv">$0.00</b><span id="so-pct">0.0% del capital</span></div>
+          <div class="sim-box"><small>Riesgo Máximo ($)</small><b style="color:var(--bd)" id="so-risk">-$0.00</b><span id="so-rpct">0.00% capital</span></div>
+          <div class="sim-box"><small>Ganancia Potencial</small><b style="color:var(--ok)" id="so-gain">+$0.00</b><span id="so-rr">Ratio R:R 2.50</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: PORTAFOLIO GBM+ (v-gbm) ==================== -->
+  <section class="pg" id="v-gbm">
+    <div class="rh">
+      <h2>Portafolio GBM+ (Cuenta Real)</h2>
+      <span class="sub">Posiciones Core &amp; Satellite, radar de trampas limitadas y calculadora con comisión real (0.29%)</span>
+    </div>
+
+    <div class="gbm-kpis">
+      <div class="gbm-k"><small>Liquidez Trading MX (MXN)</small><input type="number" class="in-ed" id="gbm-mx" step="0.01"></div>
+      <div class="gbm-k"><small>Liquidez Trading USA (USD)</small><input type="number" class="in-ed" id="gbm-us" step="0.01"></div>
+      <div class="gbm-k"><small>Tipo de Cambio (MXN/USD)</small><input type="number" class="in-ed" id="gbm-fx" step="0.05"></div>
+      <div class="gbm-k"><small>Valor Base Estimado</small><b class="ro" id="gbm-tot-mxn">$0.00</b></div>
+      <div class="gbm-k"><small>Trampas Activas</small><b class="ro" id="gbm-traps-cnt">0</b></div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <div class="sh">
+        <div>
+          <h3>Posiciones Base (Core &amp; Satellite)</h3>
+          <span class="sub">Edita cualquier campo directamente · Gráfica abre el espejo o ticker en TradingView</span>
+        </div>
+        <button type="button" class="ch sm" id="btn-add-gbm-pos">
+          <svg class="ico sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Agregar posición</span>
+        </button>
+      </div>
+      <div class="tbl-scr">
+        <table class="utb">
+          <thead>
+            <tr><th>Ticker</th><th>Mercado / Rol</th><th>Títulos</th><th>Costo Prom.</th><th>Moneda</th><th>Estado</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="gbm-pos-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <div class="sh">
+        <div>
+          <h3>Radar de Trampas (Órdenes Limitadas)</h3>
+          <span class="sub">Usa Simular para prellenar la calculadora de abajo con 1 clic</span>
+        </div>
+        <button type="button" class="ch sm" id="btn-add-gbm-trap">
+          <svg class="ico sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Nueva trampa</span>
+        </button>
+      </div>
+      <div class="tbl-scr">
+        <table class="utb">
+          <thead>
+            <tr><th>Activo</th><th>Soporte Objetivo</th><th>Moneda</th><th>Presupuesto MXN</th><th>Estado</th><th>Nota / Tesis</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="gbm-trap-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid g2">
+      <div class="card" id="gbm-calc-card">
+        <div class="sh">
+          <div>
+            <h3>Calculadora de Orden Limitada GBM+</h3>
+            <span class="sub">Comisión 0.25% + 16% IVA = 0.29% efectivo por lado</span>
+          </div>
+          <div class="fp-seg" id="seg-gbm-calc">
+            <button type="button" data-gc="mx" class="on">Trading MX (Enteros)</button>
+            <button type="button" data-gc="us">Trading USA (Fracciones)</button>
+          </div>
+        </div>
+        <div class="sim-form">
+          <div class="fld"><label id="gc-bud-lbl">Presupuesto (MXN)</label><input type="number" id="gc-bud" value="220" step="1"></div>
+          <div class="fld"><label id="gc-px-lbl">Precio Límite (MXN)</label><input type="number" id="gc-px" value="48.42" step="0.01"></div>
+        </div>
+        <div class="sim-grid">
+          <div class="sim-box"><small id="gc-qty-lbl">Títulos exactos</small><b id="gc-qty">4 títulos</b><span id="gc-sub">Subtotal: $193.68</span></div>
+          <div class="sim-box"><small>Comisión + IVA (0.29%)</small><b id="gc-fee">$0.56</b><span id="gc-fee-det">Compra 0.29%</span></div>
+          <div class="sim-box"><small>Costo Total Orden</small><b id="gc-tot">$194.24</b><span id="gc-rem">Sobrante: $25.76</span></div>
+          <div class="sim-box"><small>Break-Even (Compra + Venta)</small><b style="color:var(--d1)" id="gc-be">$48.70 MXN</b><span>+0.58% sobre precio límite</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sh">
+          <div>
+            <h3>Checklist Anti-FOMO antes de disparar</h3>
+            <span class="sub">Valida los 3 filtros antes de enviar la orden en GBM+</span>
+          </div>
+          <span class="st-pill" id="chk-pill">0 / 3</span>
+        </div>
+        <div class="chk-list" id="chk-list">
+          <label class="chk-item"><input type="checkbox" class="fomo-chk"><span><b>1. Zona de soporte real:</b> Confirmé que el precio está en soporte histórico y no en un techo o "tierra de nadie".</span></label>
+          <label class="chk-item"><input type="checkbox" class="fomo-chk"><span><b>2. Orden Limitada / Plan:</b> Voy a usar Orden Limitada (en MX) o monto predefinido en Trading USA sin perseguir velas verdes.</span></label>
+          <label class="chk-item"><input type="checkbox" class="fomo-chk"><span><b>3. No es cuchillo cayendo:</b> Verifiqué que el activo no acaba de romper su piso con volumen vendedor alto.</span></label>
+        </div>
+        <div class="chk-ready" id="chk-ready" hidden>
+          <svg class="ico sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Listo para ejecutar con disciplina</span>
+        </div>
+        <div class="nt" id="chk-msg">Completa los 3 puntos para confirmar disciplina operativa.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: POSICIONES Y RIESGO (v-risk) ==================== -->
+  <section class="pg" id="v-risk">
+    <div class="rh">
+      <h2>Posiciones y Riesgo (Alpaca Paper)</h2>
+      <span class="sub">Cartera abierta, estado interno de <code>bot_state.json</code> y evolución histórica</span>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <div class="sh">
+        <h3>Posiciones Abiertas en Alpaca Paper</h3>
+        <span class="st-pill" id="risk-pos-pill">0 / 4 activas</span>
+      </div>
+      <div id="risk-pos-body"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <div class="sh">
+        <div>
+          <h3>Salud de Riesgo y Estado del Bot</h3>
+          <span class="sub">Lectura directa de <code>bot_state.json</code></span>
+        </div>
+        <span class="st-pill" id="risk-state-pill">Sin bot_state.json</span>
+      </div>
+      <div class="sim-grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))" id="risk-state-grid"></div>
+      <div class="nt" id="risk-cd-box"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <div class="sh">
+        <div>
+          <h3>Evolución de Capital (USD) vs VIX</h3>
+          <span class="sub" id="hist-sub">Fusión de <code>bot_history.json</code> + instantáneas locales</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="st-pill" id="hist-src-pill">1 sesión registrada</span>
+          <button type="button" class="ch sm" id="btn-exp-csv">Exportar CSV</button>
+        </div>
+      </div>
+      <div class="cv-box"><canvas id="hist-chart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="sh">
+        <h3>Registro de Eventos del Día</h3>
+        <span class="st-pill" id="risk-ev-cnt">0 eventos</span>
+      </div>
+      <ul class="ev-list" id="risk-ev-list"></ul>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: MOTOR v4.3 (v-eng) ==================== -->
+  <section class="pg" id="v-eng">
+    <div class="rh">
+      <h2>Motor v4.3 · Reglas, Respaldos y Guías</h2>
+      <span class="sub">Parámetros validados en backtest de 10 años (6/6)</span>
+    </div>
+
+    <div class="grid g3">
+      <div class="rule-card"><small>Stop Loss y Take Profit</small><b>ATR 2.25x · R:R 2.50</b><span>Trailing Stop activa en +1.5 ATR a distancia de 1.8 ATR</span></div>
+      <div class="rule-card"><small>Semáforo Macro</small><b>Amplitud &ge; 55% · VIX &le; 24</b><span>Requiere VIX Ratio 20d &le; 1.18, SPY &gt; EMA 50 y EMA 200</span></div>
+      <div class="rule-card"><small>Gestión de Capital</small><b>1.5% Riesgo · 30% Tope</b><span>Máximo 4 posiciones simultáneas y máx. 2 por sector</span></div>
+      <div class="rule-card"><small>Circuit Breaker</small><b>Freno al -12% DD</b><span>Pausa 28 días calendario; reanuda en Modo Recuperación (50%)</span></div>
+      <div class="rule-card"><small>Auditoría IA</small><b>Google Gemini</b><span>Radar IA Express en el dashboard + auditor de noticias en bot.py</span></div>
+      <div class="rule-card"><small>Ejecución Automática</small><b>L–V · 7:00 PM CDMX</b><span>GitHub Actions (01:00 UTC) + reporte automático a Telegram</span></div>
+    </div>
+
+    <div class="grid g2">
+      <div class="card">
+        <div class="sh">
+          <div>
+            <h3>Respaldo Completo de Datos</h3>
+            <span class="sub">Bitácora, Watchlist, Portafolio GBM+ e Historial local</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="ch on" id="btn-exp-json">Exportar respaldo (.json)</button>
+          <button type="button" class="ch" id="btn-imp-json">Importar respaldo (.json)</button>
+          <input type="file" id="inp-imp-json" accept=".json,application/json" hidden>
+        </div>
+        <div class="nt">Por seguridad, tu <b>GitHub PAT y tu GEMINI_API_KEY nunca se incluyen</b> en el archivo de respaldo.</div>
+      </div>
+
+      <div class="card">
+        <div class="sh"><h3>Guía rápida: GitHub PAT y Gemini AI Studio</h3></div>
+        <ul class="brief-list" style="font-size:13.2px">
+          <li><b>GitHub Fine-grained PAT:</b> En <code>Settings &rarr; Developer settings &rarr; Fine-grained tokens</code>, asigna <b>Contents: Read-only</b> sobre <code>Charlyyy46/quant-bot</code> (y opcionalmente <b>Actions: Read and write</b> para el botón <i>Correr Bot</i>).</li>
+          <li><b>Google AI Studio (Gratis):</b> Obtén tu clave en <code>aistudio.google.com</code> (Free tier) y pégala en <b>Conexiones</b> para activar el análisis diario en vivo en <b>Radar IA Express</b>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ==================== MODAL: CONEXIONES (GITHUB & IA) ==================== -->
+<div class="modal-bg" id="gh-modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-hd">
+      <b>Conexiones · GitHub &amp; IA</b>
+      <button type="button" class="ch sm" id="gh-close">Cerrar</button>
+    </div>
+    <div class="modal-bd">
+      <div class="modal-sec">
+        <div class="modal-sec-t">GitHub Privado (Datos en Vivo &amp; Actions)</div>
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px">
+          <div class="fld"><label>Repositorio (propietario/repo)</label><input type="text" id="m-repo" value="Charlyyy46/quant-bot"></div>
+          <div class="fld"><label>Rama</label><input type="text" id="m-branch" value="main"></div>
+        </div>
+        <div class="fld">
+          <label>Personal Access Token (Fine-grained PAT)</label>
+          <div style="display:flex;gap:8px">
+            <input type="password" id="m-token" placeholder="github_pat_..." style="flex:1">
+            <button type="button" class="ch sm" id="m-eye">Ver</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-sec">
+        <div class="modal-sec-t">Google AI Studio (Radar IA Express &amp; Mentor)</div>
+        <div class="fld">
+          <label>GEMINI_API_KEY (Opcional · Free tier)</label>
+          <div style="display:flex;gap:8px">
+            <input type="password" id="m-gemini" placeholder="AIza..." style="flex:1">
+            <button type="button" class="ch sm" id="m-geye">Ver</button>
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.8px;cursor:pointer">
+          <input type="checkbox" id="m-autoai" checked style="accent-color:var(--claude)">
+          <span>Auto-analizar con Gemini al conectar</span>
+        </label>
+      </div>
+
+      <div class="nt" style="margin-top:0">Tus claves se guardan únicamente en el <code>localStorage</code> de este navegador y nunca se exportan en respaldos.</div>
+      <div class="fb-msg" id="m-fb" hidden></div>
+
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <button type="button" class="ch sm" id="m-disc" style="color:var(--bd)">Desconectar</button>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="ch sm" id="m-test">Probar Conexión</button>
+          <button type="button" class="ch sm on" id="m-save">Guardar y Conectar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: CORRER BOT ==================== -->
+<div class="modal-bg" id="run-modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-hd">
+      <b>Correr Motor QUANT v4.3 en GitHub Actions</b>
+      <button type="button" class="ch sm" id="run-close">Cerrar</button>
+    </div>
+    <div class="modal-bd">
+      <div class="fld">
+        <label>Modo de ejecución</label>
+        <select id="run-modo">
+          <option value="paper">paper — Simulación en Alpaca Paper + Reporte Telegram</option>
+          <option value="solo_reporte">solo_reporte — Solo escaneo y reporte (sin órdenes)</option>
+        </select>
+      </div>
+      <div class="nt" style="margin-top:0">Dispara <code>daily_bot.yml</code> en tu repositorio y sincroniza este dashboard automáticamente al terminar (~35 seg).</div>
+      <div class="fb-msg" id="run-fb" hidden></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button type="button" class="ch sm" id="run-cancel">Cancelar</button>
+        <button type="button" class="ch sm claude" id="run-go">Ejecutar ahora</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: TRADINGVIEW FULLSCREEN ==================== -->
+<div class="mx" id="mx-tv" hidden>
+  <div class="mxh">
+    <div class="mxtt">
+      <b id="mx-tv-title">GLD</b>
+      <span id="mx-tv-sub">TradingView Pro · Pantalla completa</span>
+    </div>
+    <button type="button" class="ch sm" id="mx-tv-close">Cerrar (Esc)</button>
+  </div>
+  <div class="mxbody">
+    <div class="mx-tv"><div id="tv-fs-container"></div></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmtUSD = n => Number(n || 0).toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 });
+  const fmtMXN = n => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MXN';
+  const col = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  /* ==================== CRISP INLINE SVG ICONS (ZERO EMOJIS) ==================== */
+  const SVG = {
+    sun: '<svg class="ico sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+    moon: '<svg class="ico sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    chart: '<svg class="ico sm" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
+    calc: '<svg class="ico sm" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/></svg>',
+    trash: '<svg class="ico sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>',
+    x: '<svg class="ico sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    check: '<svg class="ico sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>'
+  };
+
+  /* ==================== SYMBOL RESOLVER (FIXES BMV EMBED BLOCKS) ==================== */
+  const BOT_EXCHANGE = {
+    QQQ: 'NASDAQ:QQQ', SPY: 'AMEX:SPY', NVDA: 'NASDAQ:NVDA', SLV: 'AMEX:SLV',
+    SMH: 'NASDAQ:SMH', AMD: 'NASDAQ:AMD', MSFT: 'NASDAQ:MSFT', AAPL: 'NASDAQ:AAPL',
+    GLD: 'AMEX:GLD', XLF: 'AMEX:XLF', XLK: 'AMEX:XLK', IWM: 'AMEX:IWM'
+  };
+
+  const MIRROR_MAP = {
+    'WALMEX':     { embed: 'OTC:WMMVY',  native: 'BMV:WALMEX',  label: 'WALMEX*',  note: 'Espejo ADR en USD (OTC:WMMVY). Confirma siempre el precio en MXN dentro de GBM+.' },
+    'WALMEX*':    { embed: 'OTC:WMMVY',  native: 'BMV:WALMEX',  label: 'WALMEX*',  note: 'Espejo ADR en USD (OTC:WMMVY). Confirma siempre el precio en MXN dentro de GBM+.' },
+    'BMV:WALMEX': { embed: 'OTC:WMMVY',  native: 'BMV:WALMEX',  label: 'WALMEX*',  note: 'Espejo ADR en USD (OTC:WMMVY). Confirma siempre el precio en MXN dentro de GBM+.' },
+    'IVVPESO':    { embed: 'AMEX:IVV',   native: 'BMV:IVVPESO', label: 'IVVPESO',  note: 'Espejo S&P 500 en USD (AMEX:IVV). Confirma el precio en MXN dentro de GBM+.' },
+    'BMV:IVVPESO':{ embed: 'AMEX:IVV',   native: 'BMV:IVVPESO', label: 'IVVPESO',  note: 'Espejo S&P 500 en USD (AMEX:IVV). Confirma el precio en MXN dentro de GBM+.' },
+    'FMTY14':     { embed: 'AMEX:VNQ',   native: 'BMV:FMTY14',  label: 'FMTY 14',  note: 'Referencia REIT en USD (AMEX:VNQ). Cotiza FMTY 14 directamente en MXN en GBM+.' },
+    'FMTY 14':    { embed: 'AMEX:VNQ',   native: 'BMV:FMTY14',  label: 'FMTY 14',  note: 'Referencia REIT en USD (AMEX:VNQ). Cotiza FMTY 14 directamente en MXN en GBM+.' },
+    'BMV:FMTY14': { embed: 'AMEX:VNQ',   native: 'BMV:FMTY14',  label: 'FMTY 14',  note: 'Referencia REIT en USD (AMEX:VNQ). Cotiza FMTY 14 directamente en MXN en GBM+.' },
+    'TTWO':       { embed: 'NASDAQ:TTWO',native: 'NASDAQ:TTWO', label: 'TTWO',     note: '' },
+    'IBIT':       { embed: 'NASDAQ:IBIT',native: 'NASDAQ:IBIT', label: 'IBIT',     note: '' }
+  };
+
+  function resolveSymbol(raw, fallbackLabel = '') {
+    const key = String(raw || 'GLD').trim().toUpperCase();
+    if (MIRROR_MAP[key]) {
+      const m = MIRROR_MAP[key];
+      return { embed: m.embed, native: m.native, label: fallbackLabel || m.label, isMirror: m.embed !== m.native, note: m.note };
+    }
+    if (BOT_EXCHANGE[key]) {
+      return { embed: BOT_EXCHANGE[key], native: BOT_EXCHANGE[key], label: fallbackLabel || key, isMirror: false, note: '' };
+    }
+    if (key.startsWith('BMV:')) {
+      return { embed: 'AMEX:EWW', native: key, label: fallbackLabel || key.split(':')[1], isMirror: true, note: `TradingView bloquea ${key} embebido. Mostrando espejo México (AMEX:EWW); abre la gráfica nativa en TradingView.` };
+    }
+    return { embed: key, native: key, label: fallbackLabel || (key.includes(':') ? key.split(':')[1] : key), isMirror: false, note: '' };
+  }
+
+  /* ==================== DEMO DATA (CURRENT USER SNAPSHOT) ==================== */
+  const DEMO_STATUS = {
+    updated_utc: "2026-12-15 01:43 UTC",
+    market_date: "2026-12-14",
+    mode: "paper",
+    account: { equity: 100000.00, cash: 100000.00, drawdown_pct: 0.00, cb_active: false, recovery_mode: false },
+    macro: { semaphore: "ROJO", amplitud_pct: 0.0, vix: 24.61, vix_ratio_20: 1.02, spy_bull_50: false, spy_bull_200: true },
+    open_positions: [],
+    events: [],
+    scanner: [
+      { ticker: "GLD",  sector: "METALES",  close: 246.80, rsi: 46.2, rs_20d_pct:  1.90, setup_ok: false, sl_est: 239.40, tp_est: 265.30 },
+      { ticker: "IWM",  sector: "MERCADO",  close: 218.50, rsi: 43.8, rs_20d_pct:  1.60, setup_ok: false, sl_est: 210.20, tp_est: 239.25 },
+      { ticker: "AAPL", sector: "TECH",     close: 229.10, rsi: 44.5, rs_20d_pct:  0.90, setup_ok: false, sl_est: 221.30, tp_est: 248.60 },
+      { ticker: "XLF",  sector: "FINANZAS", close:  47.85, rsi: 45.1, rs_20d_pct:  0.20, setup_ok: false, sl_est:  46.10, tp_est:  52.23 },
+      { ticker: "SPY",  sector: "MERCADO",  close: 578.40, rsi: 42.0, rs_20d_pct:  0.00, setup_ok: false, sl_est: 562.90, tp_est: 617.15 },
+      { ticker: "MSFT", sector: "TECH",     close: 412.30, rsi: 40.4, rs_20d_pct: -0.80, setup_ok: false, sl_est: 397.80, tp_est: 448.55 },
+      { ticker: "QQQ",  sector: "TECH",     close: 486.20, rsi: 39.2, rs_20d_pct: -1.40, setup_ok: false, sl_est: 468.50, tp_est: 530.45 },
+      { ticker: "XLK",  sector: "TECH",     close: 221.60, rsi: 38.7, rs_20d_pct: -1.90, setup_ok: false, sl_est: 212.90, tp_est: 243.35 },
+      { ticker: "SMH",  sector: "TECH",     close: 234.10, rsi: 36.5, rs_20d_pct: -2.60, setup_ok: false, sl_est: 220.40, tp_est: 268.35 },
+      { ticker: "AMD",  sector: "TECH",     close: 126.40, rsi: 34.1, rs_20d_pct: -3.40, setup_ok: false, sl_est: 117.20, tp_est: 149.40 },
+      { ticker: "SLV",  sector: "METALES",  close:  28.15, rsi: 33.4, rs_20d_pct: -4.10, setup_ok: false, sl_est:  26.40, tp_est:  32.53 },
+      { ticker: "NVDA", sector: "TECH",     close: 119.86, rsi: 31.8, rs_20d_pct: -5.20, setup_ok: false, sl_est: 108.90, tp_est: 147.26 }
+    ]
+  };
+
+  const DEFAULT_WATCHLIST = [
+    { key: "WALMEX*", label: "WALMEX*" },
+    { key: "IVVPESO", label: "IVVPESO" },
+    { key: "FMTY 14", label: "FMTY 14" },
+    { key: "NVDA",    label: "NVDA" },
+    { key: "QQQ",     label: "QQQ" },
+    { key: "SLV",     label: "SLV" },
+    { key: "TTWO",    label: "TTWO" },
+    { key: "IBIT",    label: "IBIT" }
+  ];
+
+  const DEFAULT_GBM = {
+    mxCash: 522.46,
+    usCash: 0.01,
+    fx: 20.00,
+    positions: [
+      { ticker: "IVVPESO", role: "Trading MX · Core S&P 500", qty: 3, cost: 153.68, cur: "MXN", status: "Acumulación" },
+      { ticker: "FMTY 14", role: "Trading MX · Rentas Mensuales", qty: 11, cost: 15.65, cur: "MXN", status: "Acumulación" },
+      { ticker: "QQQ",     role: "Trading USA · Satélite Tech", qty: 0.011, cost: 653.27, cur: "USD", status: "Mantener" },
+      { ticker: "SLV",     role: "Trading USA · Defensa Metales", qty: 0.086, cost: 48.29, cur: "USD", status: "Congelada" }
+    ],
+    traps: [
+      { ticker: "WALMEX*", target: 48.42, cur: "MXN", budget: 195, status: "Oportunidad", note: "Piso multianual $47.67–$48.42; no perseguir arriba de $52" },
+      { ticker: "NVDA",    target: 108.00, cur: "USD", budget: 150, status: "Esperando Piso", note: "Esperar soporte $105–$108 o confirmación sobre EMA 20" },
+      { ticker: "IVVPESO", target: 145.00, cur: "MXN", budget: 290, status: "DCA Limitada", note: "2 títulos en retroceso del S&P 500" },
+      { ticker: "TTWO",    target: 160.00, cur: "USD", budget: 150, status: "Vigilar", note: "Vigilar soporte; eventos suelen estar descontados" }
+    ]
+  };
+
+  /* ==================== PERSISTENT STORAGE & AUTO-MIGRATION ==================== */
+  const K_CFG = 'quant_v43_cfg';
+  const K_NOTES = 'quant_v43_notes';
+  const K_WL = 'quant_v43_wl';
+  const K_GBM = 'quant_v43_gbm';
+  const K_HIST = 'quant_v43_hist';
+  const K_AI_CACHE = 'quant_v43_ai_cache';
+
+  function loadCfg() {
+    let cfg = { repo: 'Charlyyy46/quant-bot', branch: 'main', token: '', geminiKey: '', autoAi: true, theme: 'light' };
+    const candidateKeys = [K_CFG, 'quant_v43_v2_cfg', 'quant_gh_cfg', 'quant_cfg', 'quant_v43_ui_cfg'];
+    for (const k of candidateKeys) {
+      try {
+        const o = JSON.parse(localStorage.getItem(k) || 'null');
+        if (o && typeof o === 'object') {
+          if (!cfg.token && typeof o.token === 'string' && o.token.trim()) cfg.token = o.token.trim();
+          if (!cfg.geminiKey && typeof o.geminiKey === 'string' && o.geminiKey.trim()) cfg.geminiKey = o.geminiKey.trim();
+          if (o.repo) cfg.repo = o.repo;
+          if (o.branch) cfg.branch = o.branch;
+          if (o.theme) cfg.theme = o.theme;
+          if (typeof o.autoAi === 'boolean') cfg.autoAi = o.autoAi;
+        }
+      } catch (_) {}
+    }
+    return cfg;
+  }
+
+  let CFG = loadCfg();
+  let STATUS = structuredClone(DEMO_STATUS);
+  let BOT_STATE = null;
+  let CLOUD_HISTORY = [];
+  let LOCAL_HISTORY = [];
+  let CONN_LIVE = false;
+
+  let ACTIVE_RES = resolveSymbol('GLD', 'GLD');
+  let ACTIVE_TF = 'D';
+  let TV_IND_ON = true;
+  let TV_CACHE_KEY = '';
+  let SCAN_SEC = 'ALL';
+  let GBM_CALC_MODE = 'mx';
+  let HIST_CHART = null;
+  let POLL_TIMER = null;
+  let AI_DATA = null;
+
+  try { LOCAL_HISTORY = JSON.parse(localStorage.getItem(K_HIST) || '[]'); } catch (_) { LOCAL_HISTORY = []; }
+  let NOTES = [];
+  try {
+    NOTES = JSON.parse(localStorage.getItem(K_NOTES) || 'null');
+    if (!Array.isArray(NOTES)) {
+      NOTES = [
+        { type: 'Alerta', ticker: 'MACRO', note: 'VIX en 24.61; esperar cierre <= 24.0 y SPY > EMA 50.', date: '2026-12-16' },
+        { type: 'Oportunidad', ticker: 'WALMEX*', note: 'Vigilar piso $47.67–$48.42 MXN para orden limitada.', date: '2026-12-16' }
+      ];
+    }
+  } catch (_) { NOTES = []; }
+
+  let WATCHLIST = [];
+  try {
+    WATCHLIST = JSON.parse(localStorage.getItem(K_WL) || 'null');
+    if (!Array.isArray(WATCHLIST) || !WATCHLIST.length) WATCHLIST = structuredClone(DEFAULT_WATCHLIST);
+  } catch (_) { WATCHLIST = structuredClone(DEFAULT_WATCHLIST); }
+
+  let GBM = structuredClone(DEFAULT_GBM);
+  try {
+    const g = JSON.parse(localStorage.getItem(K_GBM) || 'null');
+    if (g && Array.isArray(g.positions) && Array.isArray(g.traps)) GBM = g;
+  } catch (_) {}
+
+  const saveCfg = () => { try { localStorage.setItem(K_CFG, JSON.stringify(CFG)); } catch (_) {} };
+  const saveNotes = () => { try { localStorage.setItem(K_NOTES, JSON.stringify(NOTES)); flash('Guardado'); } catch (_) {} };
+  const saveWl = () => { try { localStorage.setItem(K_WL, JSON.stringify(WATCHLIST)); flash('Watchlist guardada'); } catch (_) {} };
+  const saveGbm = () => { try { localStorage.setItem(K_GBM, JSON.stringify(GBM)); flash('GBM+ guardado'); } catch (_) {} };
+  const saveHist = () => { try { localStorage.setItem(K_HIST, JSON.stringify(LOCAL_HISTORY)); } catch (_) {} };
+
+  let svT;
+  function flash(msg) {
+    const el = $('#sv');
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(svT);
+    svT = setTimeout(() => el.classList.remove('on'), 2200);
+  }
+
+  function copyText(txt, okMsg = 'Copiado') {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); flash(okMsg); } catch (_) { flash('No se pudo copiar'); }
+    ta.remove();
+  }
+
+  /* ==================== THEME & ULTRA-FLUID NAVIGATION ==================== */
+  function applyTheme(t, fade = false) {
+    CFG.theme = t === 'dark' ? 'dark' : 'light';
+    if (fade) {
+      document.documentElement.classList.add('theme-fade');
+      setTimeout(() => document.documentElement.classList.remove('theme-fade'), 240);
+    }
+    if (CFG.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    else document.documentElement.removeAttribute('data-theme');
+    $('#theme-ico').innerHTML = CFG.theme === 'dark' ? SVG.sun : SVG.moon;
+    $('#theme-lbl').textContent = CFG.theme === 'dark' ? 'Claro' : 'Oscuro';
+    saveCfg();
+    ensureTradingView(false);
+    if (!$('#mx-tv').hidden) mountTradingViewRaw('tv-fs-container', ACTIVE_RES.embed);
+    renderHistoryChart();
+  }
+
+  function moveNavInd(instant = false) {
+    const ind = $('#nav-ind');
+    const act = $('#main-nav button.on');
+    if (!ind || !act) return;
+    if (instant) ind.style.transition = 'none';
+    ind.style.width = act.offsetWidth + 'px';
+    ind.style.transform = `translate3d(${act.offsetLeft}px,0,0)`;
+    if (instant) { ind.offsetWidth; ind.style.transition = ''; }
+  }
+
+  function goTab(id) {
+    $$('.pg').forEach(p => p.classList.toggle('on', p.id === id));
+    $$('#main-nav button').forEach(b => b.classList.toggle('on', b.dataset.p === id));
+    moveNavInd(false);
+    if (id === 'v-scan') ensureTradingView(false);
+    if (id === 'v-risk') renderHistoryChart();
+  }
+
+  $$('#main-nav button').forEach(b => b.addEventListener('click', () => goTab(b.dataset.p)));
+  window.addEventListener('resize', () => moveNavInd(true), { passive: true });
+  document.addEventListener('keydown', e => {
+    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'Escape') {
+      if (!$('#mx-tv').hidden) closeFsTv();
+      if (!$('#gh-modal').hidden) $('#gh-modal').hidden = true;
+      if (!$('#run-modal').hidden) $('#run-modal').hidden = true;
+    }
+  });
+
+  /* ==================== TRADINGVIEW PRO (ZERO-FLICKER CACHE) ==================== */
+  function mountTradingViewRaw(containerId, embedSymbol) {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    box.innerHTML = '';
+    if (typeof TradingView === 'undefined') {
+      box.innerHTML = '<div style="padding:32px;text-align:center;color:var(--mut)">Cargando TradingView…</div>';
+      return;
+    }
+    const isDark = CFG.theme === 'dark';
+    new TradingView.widget({
+      autosize: true,
+      symbol: embedSymbol,
+      interval: ACTIVE_TF,
+      timezone: "America/Mexico_City",
+      theme: isDark ? "dark" : "light",
+      style: "1",
+      locale: "es",
+      toolbar_bg: isDark ? "#181b20" : "#ffffff",
+      enable_publishing: false,
+      allow_symbol_change: true,
+      hide_top_toolbar: false,
+      hide_side_toolbar: false,
+      withdateranges: true,
+      studies: TV_IND_ON ? ["MAExp@tv-basicstudies", "RSI@tv-basicstudies"] : [],
+      container_id: containerId
+    });
+  }
+
+  function ensureTradingView(force = false) {
+    const key = `${ACTIVE_RES.embed}|${ACTIVE_TF}|${CFG.theme}|${TV_IND_ON}`;
+    if (!force && TV_CACHE_KEY === key && $('#tv-container').children.length > 0) return;
+    TV_CACHE_KEY = key;
+    mountTradingViewRaw('tv-container', ACTIVE_RES.embed);
+  }
+
+  function openSymbol(rawSym, label = '') {
+    ACTIVE_RES = resolveSymbol(rawSym, label);
+    $('#tv-title').textContent = ACTIVE_RES.label;
+    $('#lnk-tv-ext').href = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(ACTIVE_RES.native)}`;
+
+    const mbar = $('#mirror-bar');
+    if (ACTIVE_RES.isMirror) {
+      mbar.hidden = false;
+      $('#mirror-txt').textContent = ACTIVE_RES.note;
+      $('#mirror-lnk').href = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(ACTIVE_RES.native)}`;
+    } else {
+      mbar.hidden = true;
+    }
+
+    const botItem = (STATUS.scanner || []).find(x => x.ticker === ACTIVE_RES.label || BOT_EXCHANGE[x.ticker] === ACTIVE_RES.embed);
+    if (botItem) {
+      $('#tv-badge').textContent = `Motor v4.3 · ${botItem.sector}`;
+      $('#tv-meta').innerHTML = `Cierre <b>$${Number(botItem.close).toFixed(2)}</b> · SL <b style="color:var(--bd)">$${Number(botItem.sl_est).toFixed(2)}</b> · TP <b style="color:var(--ok)">$${Number(botItem.tp_est).toFixed(2)}</b>`;
+      fillSizerFromItem(botItem);
+    } else {
+      $('#tv-badge').textContent = ACTIVE_RES.isMirror ? 'Espejo USD (GBM+)' : 'Watchlist Libre';
+      $('#tv-meta').textContent = ACTIVE_RES.embed;
+    }
+
+    renderWatchlistBars();
+    renderScannerTable();
+    ensureTradingView(false);
+  }
+
+  function openFsTv() {
+    $('#mx-tv-title').textContent = ACTIVE_RES.label;
+    $('#mx-tv-sub').textContent = `${ACTIVE_RES.embed} · Temporalidad ${ACTIVE_TF}`;
+    $('#mx-tv').hidden = false;
+    mountTradingViewRaw('tv-fs-container', ACTIVE_RES.embed);
+  }
+  function closeFsTv() {
+    $('#mx-tv').hidden = true;
+    $('#tv-fs-container').innerHTML = '';
+  }
+
+  /* ==================== GITHUB API ==================== */
+  function decodeB64Utf8(b64) {
+    const bin = atob(String(b64).replace(/\s/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  async function fetchGhFile(repo, branch, path, token) {
+    const url = `https://api.github.com/repos/${repo.trim()}/contents/${path}?ref=${encodeURIComponent(branch.trim())}&t=${Date.now()}`;
+    const res = await fetch(url, {
+      headers: { 'Authorization': `Bearer ${token.trim()}`, 'Accept': 'application/vnd.github+json' }
+    });
+    if (!res.ok) {
+      const err = new Error(res.status === 401 ? '401: Token inválido o expirado.' : res.status === 403 ? '403: Sin permisos (Contents: Read-only).' : res.status === 404 ? `404: No se encontró ${path}.` : `HTTP ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+    const j = await res.json();
+    if (j && typeof j.content === 'string' && j.encoding === 'base64') return JSON.parse(decodeB64Utf8(j.content));
+    return j;
+  }
+
+  function saveLocalSnap(st) {
+    if (!st || !st.market_date || !st.account) return;
+    const snap = {
+      date: st.market_date,
+      equity: Number(st.account.equity || 0),
+      cash: Number(st.account.cash || 0),
+      drawdown_pct: Number(st.account.drawdown_pct || 0),
+      vix: Number(st.macro?.vix || 0),
+      amplitud_pct: Number(st.macro?.amplitud_pct || 0),
+      semaphore: st.macro?.semaphore || 'ROJO'
+    };
+    const idx = LOCAL_HISTORY.findIndex(x => x.date === snap.date);
+    if (idx >= 0) LOCAL_HISTORY[idx] = snap;
+    else LOCAL_HISTORY.push(snap);
+    LOCAL_HISTORY.sort((a, b) => a.date.localeCompare(b.date));
+    saveHist();
+  }
+
+  function getMergedHistory() {
+    const map = new Map();
+    LOCAL_HISTORY.forEach(x => { if (x && x.date) map.set(x.date, x); });
+    CLOUD_HISTORY.forEach(x => { if (x && x.date) map.set(x.date, x); });
+    return [...map.values()].sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  async function syncAll(silent = false) {
+    if (!CFG.token) {
+      if (!silent) openGhModal();
+      return false;
+    }
+    const ico = $('#sync-ico');
+    ico.classList.add('spin');
+    try {
+      const [stRes, stateRes, histRes] = await Promise.allSettled([
+        fetchGhFile(CFG.repo, CFG.branch, 'bot_status.json', CFG.token),
+        fetchGhFile(CFG.repo, CFG.branch, 'bot_state.json', CFG.token),
+        fetchGhFile(CFG.repo, CFG.branch, 'bot_history.json', CFG.token)
+      ]);
+      if (stRes.status !== 'fulfilled') throw stRes.reason;
+      STATUS = stRes.value;
+      BOT_STATE = stateRes.status === 'fulfilled' ? stateRes.value : null;
+      CLOUD_HISTORY = (histRes.status === 'fulfilled' && Array.isArray(histRes.value)) ? histRes.value : [];
+      CONN_LIVE = true;
+      saveLocalSnap(STATUS);
+      renderAll();
+      if (CFG.geminiKey && CFG.autoAi) runRadarAi(false);
+      if (!silent) flash('Sincronizado en vivo');
+      return true;
+    } catch (e) {
+      if (!silent) flash('Error: ' + e.message);
+      return false;
+    } finally {
+      ico.classList.remove('spin');
+    }
+  }
+
+  /* ==================== RADAR IA EXPRESS (GEMINI LIVE + QUANT FALLBACK) ==================== */
+  function buildQuantFallbackAi() {
+    const mac = STATUS.macro || {};
+    const isGreen = String(mac.semaphore || '').toUpperCase() === 'VERDE';
+    const scan = [...(STATUS.scanner || [])].sort((a, b) => {
+      if (a.setup_ok !== b.setup_ok) return a.setup_ok ? -1 : 1;
+      const aHealthy = a.rsi >= 35 && a.rsi <= 68 ? 1 : 0;
+      const bHealthy = b.rsi >= 35 && b.rsi <= 68 ? 1 : 0;
+      if (aHealthy !== bHealthy) return bHealthy - aHealthy;
+      return b.rs_20d_pct - a.rs_20d_pct;
+    });
+
+    const picks = [];
+    // Top 2 GBM+ active traps first for express real-account action
+    const gbmTraps = (GBM.traps || []).filter(t => t.status !== 'Ejecutado' && t.status !== 'Congelada').slice(0, 2);
+    gbmTraps.forEach(t => {
+      const isMx = t.cur === 'MXN';
+      picks.push({
+        ticker: t.ticker,
+        market: 'GBM+',
+        status: t.status === 'Oportunidad' || t.status === 'DCA Limitada' ? 'Oportunidad' : 'Vigilar',
+        thesis: t.note || 'Orden limitada en soporte histórico.',
+        entry_ref: Number(t.target || 0),
+        stop_or_support: Number(t.target || 0),
+        target_tp: Number((Number(t.target || 0) * 1.12).toFixed(2)),
+        budget_suggested: Number(t.budget || 200),
+        market_type: isMx ? 'mx' : 'us',
+        cur: t.cur
+      });
+    });
+
+    // Top 2 US Motor v4.3 leaders
+    scan.slice(0, 4 - picks.length).forEach(s => {
+      picks.push({
+        ticker: s.ticker,
+        market: 'USA',
+        status: (isGreen && s.setup_ok) ? 'Oportunidad' : (s.rs_20d_pct > 0 ? 'Vigilar' : 'Esperar'),
+        thesis: `RS 20d ${s.rs_20d_pct >= 0 ? '+' : ''}${Number(s.rs_20d_pct).toFixed(1)}% · RSI ${Number(s.rsi).toFixed(1)} (${s.sector}). ${isGreen ? 'Listo para simular entrada.' : 'Esperando semáforo VERDE.'}`,
+        entry_ref: Number(s.close),
+        stop_or_support: Number(s.sl_est),
+        target_tp: Number(s.tp_est),
+        budget_suggested: Number(STATUS.account?.equity || 100000),
+        market_type: 'usa',
+        cur: 'USD'
+      });
+    });
+
+    const vix = Number(mac.vix || 0);
+    const amp = Number(mac.amplitud_pct || 0);
+    return {
+      source: 'quant',
+      headline: isGreen
+        ? `Semáforo en VERDE (${amp.toFixed(0)}% amplitud, VIX ${vix.toFixed(1)}): motor autorizado y líderes listos para simular.`
+        : `Semáforo en ROJO (VIX ${vix.toFixed(2)}, Amplitud ${amp.toFixed(0)}%): manos quietas en Alpaca Paper y enfoque en trampas GBM+.`,
+      directive: [
+        isGreen
+          ? `<b>Alpaca Paper:</b> Clima sano. Revisa los líderes USA pre-simulados abajo.`
+          : `<b>Alpaca Paper:</b> Liquidez 100% protegida (${fmtUSD(STATUS.account?.cash || 0)}). No forzar compras hasta que VIX &le; 24 y SPY &gt; EMA 50.`,
+        `<b>Portafolio GBM+:</b> Tienes ${fmtMXN(GBM.mxCash)} en Trading MX. Prioriza órdenes limitadas en soportes (ej. ${gbmTraps.map(x => x.ticker).join(', ') || 'IVVPESO'}).`
+      ],
+      picks
+    };
+  }
+
+  function renderRadarAi() {
+    const data = AI_DATA || buildQuantFallbackAi();
+    const isLiveAi = data.source === 'gemini';
+    $('#ai-mode-pill').textContent = isLiveAi ? 'Gemini IA en Vivo' : 'Motor Cuantitativo Instantáneo';
+    $('#ai-mode-pill').className = `st-pill ${isLiveAi ? 'claude' : 'd1'}`;
+    $('#ai-stamp').textContent = isLiveAi ? `Análisis IA · Sesión ${STATUS.market_date}` : `Pre-simulado · Sesión ${STATUS.market_date}`;
+    $('#ai-headline').textContent = data.headline || '';
+    $('#ai-dir').innerHTML = (data.directive || []).map(d => `<li>${d}</li>`).join('');
+
+    const eq = Number(STATUS.account?.equity || 100000);
+    $('#ai-picks').innerHTML = (data.picks || []).slice(0, 4).map((p, idx) => {
+      const stCls = p.status === 'Oportunidad' ? 'ok' : (p.status === 'Vigilar' ? 'wr' : 'bd');
+      const isGbm = p.market === 'GBM+';
+      let preSimHtml = '';
+      if (isGbm) {
+        const bud = Number(p.budget_suggested || 200);
+        const px = Math.max(0.01, Number(p.entry_ref || 1));
+        const qty = p.cur === 'MXN' ? `${Math.floor(bud / (px * 1.0029))} tít.` : `${((bud / (GBM.fx || 20)) / (px * 1.0029)).toFixed(3)} acc`;
+        preSimHtml = `
+          <div><small>Soporte / Lím.</small><b>$${px.toFixed(2)} ${esc(p.cur || 'MXN')}</b></div>
+          <div><small>Pre-sim (${qty})</small><b>$${bud.toFixed(0)} MXN</b></div>`;
+      } else {
+        const en = Math.max(0.01, Number(p.entry_ref || 1));
+        const sl = Number(p.stop_or_support || en * 0.96);
+        const tp = Number(p.target_tp || en * 1.08);
+        const qty = Math.max(0, Math.floor(Math.min((eq * 0.015) / Math.max(0.01, en - sl), (eq * 0.30) / (en * 1.015))));
+        preSimHtml = `
+          <div><small>SL / TP Est.</small><b>$${sl.toFixed(1)} / $${tp.toFixed(1)}</b></div>
+          <div><small>Pre-sim (1.5%)</small><b>${qty} acc</b></div>`;
+      }
+      return `
+        <div class="pick-card">
+          <div>
+            <div class="pick-top">
+              <span class="pick-tk">${esc(p.ticker)}</span>
+              <span class="st-pill ${stCls}" style="font-size:10.5px;padding:2px 7px">${esc(p.status)}</span>
+            </div>
+            <div style="font-size:11px;color:var(--mut);margin:2px 0 6px">${isGbm ? 'Cuenta Real · GBM+' : 'Motor v4.3 · USA'}</div>
+            <div class="pick-thesis">${esc(p.thesis)}</div>
+          </div>
+          <div>
+            <div class="pick-nums">${preSimHtml}</div>
+            <div class="pick-acts" style="margin-top:8px">
+              <button type="button" class="ch sm on" data-ai-sim="${idx}">${SVG.calc}<span>Simular</span></button>
+              <button type="button" class="ch sm" data-ai-tv="${esc(p.ticker)}">${SVG.chart}<span>Gráfica</span></button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  async function callGeminiApi(prompt, expectJson = false) {
+    const key = (CFG.geminiKey || '').trim();
+    if (!key) throw new Error('Configura tu GEMINI_API_KEY en Conexiones.');
+    const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+    let lastErr = null;
+    for (const model of models) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+      const body = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: expectJson
+          ? { temperature: 0.2, responseMimeType: 'application/json' }
+          : { temperature: 0.3 }
+      };
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) { lastErr = new Error(`Gemini HTTP ${res.status}`); continue; }
+      const j = await res.json();
+      const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (txt) return txt.trim();
+    }
+    throw lastErr || new Error('Sin respuesta de Gemini.');
+  }
+
+  async function runRadarAi(forceRefresh = true) {
+    if (!CFG.geminiKey) {
+      AI_DATA = buildQuantFallbackAi();
+      renderRadarAi();
+      if (forceRefresh) flash('Agrega tu GEMINI_API_KEY en Conexiones para IA en vivo');
+      return;
+    }
+    const cacheKey = `${STATUS.market_date || 'demo'}|${GBM.mxCash}`;
+    if (!forceRefresh) {
+      try {
+        const c = JSON.parse(localStorage.getItem(K_AI_CACHE) || 'null');
+        if (c && c.key === cacheKey && c.data) {
+          AI_DATA = c.data;
+          renderRadarAi();
+          return;
+        }
+      } catch (_) {}
+    }
+    $('#ai-spin').classList.add('spin');
+    try {
+      const prompt = `Eres un mentor cuantitativo estricto (sin FOMO, solo soportes y gestión de riesgo).
+Analiza estos datos reales y devuelve SOLO JSON válido sin markdown:
+{"headline":"resumen ejecutivo en 1 frase","directive":["directriz Alpaca Paper","directriz GBM+"],"picks":[{"ticker":"WALMEX*","market":"GBM+","status":"Oportunidad","thesis":"máx 16 palabras","entry_ref":48.42,"stop_or_support":47.67,"target_tp":54.0,"budget_suggested":195,"market_type":"mx","cur":"MXN"}]}
+Reglas:
+- Devuelve exactamente 4 picks mezclando lo más atractivo de GBM+ y USA (Motor v4.3).
+- status debe ser: "Oportunidad", "Vigilar" o "Esperar".
+- Datos Motor v4.3: ${JSON.stringify({ date: STATUS.market_date, macro: STATUS.macro, account: STATUS.account, top_scanner: (STATUS.scanner || []).slice(0, 6) })}
+- Datos GBM+: ${JSON.stringify({ mxCash: GBM.mxCash, usCash: GBM.usCash, traps: GBM.traps })}`;
+
+      const raw = await callGeminiApi(prompt, true);
+      const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+      if (parsed && Array.isArray(parsed.picks) && parsed.picks.length) {
+        AI_DATA = { ...parsed, source: 'gemini' };
+        try { localStorage.setItem(K_AI_CACHE, JSON.stringify({ key: cacheKey, data: AI_DATA })); } catch (_) {}
+        renderRadarAi();
+        flash('Radar IA Express actualizado');
+      }
+    } catch (e) {
+      AI_DATA = buildQuantFallbackAi();
+      renderRadarAi();
+      flash('Fallback cuantitativo activo (' + e.message + ')');
+    } finally {
+      $('#ai-spin').classList.remove('spin');
+    }
+  }
+
+  async function askMentorAi() {
+    const q = ($('#ai-ask-inp').value || '').trim();
+    if (!q) return;
+    const box = $('#ai-reply');
+    box.hidden = false;
+    if (!CFG.geminiKey) {
+      box.innerHTML = '<b>Modo sin clave Gemini:</b> Agrega tu clave gratuita de Google AI Studio en <b>Conexiones</b> para conversar con el Mentor IA en vivo sobre tu cartera.';
+      return;
+    }
+    box.textContent = 'Consultando al Mentor IA con tus datos en vivo…';
+    try {
+      const prompt = `Eres el mentor cuantitativo del usuario. Responde en español, directo y conciso (máximo 4 líneas), aplicando reglas anti-FOMO y gestión de riesgo.
+Contexto en vivo: Semáforo ${STATUS.macro?.semaphore}, VIX ${STATUS.macro?.vix}, Amplitud ${STATUS.macro?.amplitud_pct}%, Liquidez GBM MX $${GBM.mxCash} MXN, Trampas: ${JSON.stringify(GBM.traps)}, Escáner USA: ${JSON.stringify((STATUS.scanner || []).slice(0, 6))}.
+Pregunta del usuario: ${q}`;
+      const ans = await callGeminiApi(prompt, false);
+      box.innerHTML = esc(ans).replace(/\n/g, '<br>');
+    } catch (e) {
+      box.textContent = 'Error consultando Gemini: ' + e.message;
+    }
+  }
+
+  /* ==================== 1-CLICK RUN BOT (GITHUB ACTIONS) ==================== */
+  async function triggerWorkflow(modo) {
+    const fb = $('#run-fb');
+    if (!CFG.token) {
+      fb.className = 'fb-msg bd';
+      fb.textContent = 'Primero conecta tu Personal Access Token en "Conexiones".';
+      fb.hidden = false;
+      return;
+    }
+    fb.className = 'fb-msg ok';
+    fb.textContent = 'Enviando orden a GitHub Actions…';
+    fb.hidden = false;
+    const url = `https://api.github.com/repos/${CFG.repo.trim()}/actions/workflows/daily_bot.yml/dispatches`;
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${CFG.token.trim()}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ref: CFG.branch.trim() || 'main', inputs: { modo } })
+      });
+      if (res.status === 204) {
+        $('#run-modal').hidden = true;
+        startPollingRun();
+      } else if (res.status === 403) {
+        fb.className = 'fb-msg wr';
+        fb.innerHTML = '<b>Permiso faltante (403):</b> Agrega <b>Actions: Read and write</b> a tu Fine-grained PAT en GitHub para habilitar la ejecución en 1 clic.';
+      } else {
+        fb.className = 'fb-msg bd';
+        fb.textContent = `Error HTTP ${res.status} al disparar el flujo.`;
+      }
+    } catch (err) {
+      fb.className = 'fb-msg bd';
+      fb.textContent = 'Error de red: ' + err.message;
+    }
+  }
+
+  function startPollingRun() {
+    const ban = $('#run-banner'), txt = $('#run-banner-txt'), sub = $('#run-banner-sub');
+    ban.hidden = false;
+    txt.textContent = 'Motor QUANT v4.3 enviado a GitHub Actions…';
+    sub.textContent = 'En cola…';
+    if (POLL_TIMER) clearInterval(POLL_TIMER);
+    const startTs = Date.now();
+    let ticks = 0;
+    POLL_TIMER = setInterval(async () => {
+      ticks++;
+      if (Date.now() - startTs > 180000) {
+        clearInterval(POLL_TIMER);
+        sub.textContent = 'Tiempo agotado; sincroniza manualmente.';
+        setTimeout(() => { ban.hidden = true; }, 4000);
+        return;
+      }
+      try {
+        const res = await fetch(`https://api.github.com/repos/${CFG.repo.trim()}/actions/workflows/daily_bot.yml/runs?per_page=1&t=${Date.now()}`, {
+          headers: { 'Authorization': `Bearer ${CFG.token.trim()}`, 'Accept': 'application/vnd.github+json' }
+        });
+        if (!res.ok) return;
+        const run = (await res.json()).workflow_runs?.[0];
+        if (!run) return;
+        if (run.status === 'queued') sub.textContent = `En cola… (${ticks * 6}s)`;
+        else if (run.status === 'in_progress') { txt.textContent = 'Ejecutando bot.py en la nube…'; sub.textContent = `Ejecutando… (${ticks * 6}s)`; }
+        else if (run.status === 'completed' && ticks >= 2) {
+          clearInterval(POLL_TIMER);
+          txt.textContent = run.conclusion === 'success' ? 'Ejecución completada. Sincronizando…' : `Finalizó: ${run.conclusion}`;
+          await syncAll(true);
+          flash('Bot sincronizado');
+          setTimeout(() => { ban.hidden = true; }, 3000);
+        }
+      } catch (_) {}
+    }, 6000);
+  }
+
+  /* ==================== RENDER ALL ==================== */
+  function renderAll() {
+    $('#hd-dot').className = `dot ${CONN_LIVE ? 'ok' : 'wr'}`;
+    $('#hd-txt').textContent = CONN_LIVE ? 'En Vivo' : 'Modo Demo';
+    renderRadarAi();
+    renderOverview();
+    renderWatchlistBars();
+    renderScannerTable();
+    calcSizer();
+    renderGbm();
+    calcGbmOrder();
+    renderRisk();
+    renderHistoryChart();
+  }
+
+  function renderOverview() {
+    const acc = STATUS.account || {};
+    const mac = STATUS.macro || {};
+    const pos = Array.isArray(STATUS.open_positions) ? STATUS.open_positions : [];
+    const scan = [...(STATUS.scanner || [])].sort((a, b) => b.rs_20d_pct - a.rs_20d_pct);
+    const isGreen = String(mac.semaphore || '').toUpperCase() === 'VERDE';
+
+    $('#ov-sub').textContent = `Sesión ${STATUS.market_date || '—'} · Modo ${(STATUS.mode || 'paper').toUpperCase()}`;
+
+    const conds = [
+      { lbl: 'Amplitud >= 55%', ok: Number(mac.amplitud_pct || 0) >= 55 },
+      { lbl: 'VIX <= 24', ok: Number(mac.vix || 0) <= 24 },
+      { lbl: 'Ratio VIX <= 1.18', ok: Number(mac.vix_ratio_20 || 0) <= 1.18 },
+      { lbl: 'SPY > EMA50', ok: Boolean(mac.spy_bull_50) },
+      { lbl: 'SPY > EMA200', ok: Boolean(mac.spy_bull_200) }
+    ];
+    const met = conds.filter(c => c.ok).length;
+
+    $('#hero-card').className = `exk hero-kpi ${isGreen ? '' : 'bd'}`;
+    $('#hero-pill').className = `st-pill ${isGreen ? 'ok' : 'bd'}`;
+    $('#hero-pill').textContent = isGreen ? 'OPERANDO' : 'MANOS QUIETAS';
+    $('#hero-status').className = `hero-status ${isGreen ? 'ok' : 'bd'}`;
+    $('#hero-status').textContent = isGreen ? 'VERDE' : 'ROJO';
+    $('#hero-sub').textContent = isGreen ? 'Clima macro sano · Motor autorizado para entradas' : 'Capital protegido · Esperando giro macro';
+    $('#ready-cnt').textContent = `${met} / 5 condiciones`;
+    const rb = $('#ready-bar');
+    rb.style.width = `${(met / 5) * 100}%`;
+    rb.className = `fill ${met === 5 ? 'ok' : met >= 3 ? 'wr' : 'bd'}`;
+    $('#cond-pills').innerHTML = conds.map(c => `<span class="st-pill ${c.ok ? 'ok' : 'bd'}">${c.ok ? 'OK' : 'NO'} · ${c.lbl}</span>`).join('');
+
+    $('#hero-cb').className = `st-pill ${acc.cb_active ? 'bd' : 'ok'}`;
+    $('#hero-cb').textContent = acc.cb_active ? 'Circuit Breaker: ACTIVO' : 'Circuit Breaker: Inactivo';
+    $('#hero-risk').textContent = acc.recovery_mode ? 'Riesgo: 50% (Recuperación)' : 'Riesgo: 100% (1.5%/trade)';
+
+    const eq = Number(acc.equity || 0), cash = Number(acc.cash || 0);
+    $('#kpi-eq').textContent = fmtUSD(eq);
+    $('#kpi-cash-sub').textContent = `Efectivo: ${fmtUSD(cash)} (${eq > 0 ? ((cash / eq) * 100).toFixed(1) : '0.0'}%)`;
+    $('#kpi-dd-pill').textContent = `DD ${Number(acc.drawdown_pct || 0).toFixed(2)}%`;
+
+    const amp = Number(mac.amplitud_pct || 0);
+    $('#kpi-amp').textContent = amp.toFixed(1) + '%';
+    $('#kpi-amp-pill').className = `st-pill ${amp >= 55 ? 'ok' : 'bd'}`;
+    $('#kpi-amp-bar').style.width = Math.min(100, amp) + '%';
+    $('#kpi-amp-bar').className = `fill ${amp >= 55 ? 'ok' : 'bd'}`;
+
+    const vix = Number(mac.vix || 0);
+    $('#kpi-vix').textContent = vix.toFixed(2);
+    $('#kpi-vix-pill').className = `st-pill ${vix <= 24 ? 'ok' : 'bd'}`;
+    $('#kpi-vr').textContent = `Ratio 20d: ${Number(mac.vix_ratio_20 || 0).toFixed(2)} (máx 1.18)`;
+
+    $('#kpi-pos').textContent = `${pos.length} / 4`;
+    if (!pos.length) {
+      $('#kpi-pos-pill').className = 'st-pill ok';
+      $('#kpi-pos-pill').textContent = '100% efectivo';
+      $('#kpi-pos-sub').textContent = 'Sin exposición direccional';
+    } else {
+      const pl = pos.reduce((z, p) => z + Number(p.pnl_usd || 0), 0);
+      $('#kpi-pos-pill').className = `st-pill ${pl >= 0 ? 'ok' : 'bd'}`;
+      $('#kpi-pos-pill').textContent = `${pl >= 0 ? '+' : ''}${fmtUSD(pl)}`;
+      $('#kpi-pos-sub').textContent = `${pos.length} posición(es) activa(s)`;
+    }
+
+    const ldr = scan[0];
+    if (ldr) {
+      $('#kpi-ldr').textContent = ldr.ticker;
+      $('#kpi-ldr-rs').textContent = `${ldr.rs_20d_pct >= 0 ? '+' : ''}${Number(ldr.rs_20d_pct).toFixed(1)}%`;
+      $('#kpi-ldr-rs').className = `st-pill ${ldr.rs_20d_pct >= 0 ? 'ok' : 'bd'}`;
+      $('#card-leader').dataset.tk = ldr.ticker;
+    }
+
+    $('#kpi-date').textContent = STATUS.market_date || '—';
+    $('#kpi-upd').textContent = STATUS.updated_utc || '—';
+    $('#kpi-mode-pill').textContent = (STATUS.mode || 'paper').toUpperCase();
+
+    const missing = conds.filter(c => !c.ok).map(c => c.lbl);
+    const top3 = scan.slice(0, 3).map(x => `${x.ticker} (${x.rs_20d_pct >= 0 ? '+' : ''}${Number(x.rs_20d_pct).toFixed(1)}%)`).join(', ');
+    const setups = scan.filter(x => x.setup_ok);
+    const bullets = [
+      isGreen
+        ? `<b>Semáforo en VERDE:</b> Se cumplen las 5 condiciones macro. Motor v4.3 autorizado para compras en Alpaca Paper.`
+        : `<b>Semáforo en ROJO (${met}/5 condiciones):</b> Bloqueado por ${missing.join(', ')}.`,
+      `<b>Líderes RS 20d:</b> ${top3 || 'Sin datos'}.`,
+      setups.length
+        ? `<b>Setups técnicos activos (${setups.length}):</b> ${setups.map(s => `<b>${s.ticker}</b> ($${Number(s.close).toFixed(2)})`).join(', ')}.`
+        : `<b>Setups técnicos:</b> 0 activos cumplen hoy el pullback sobre EMA 20/50.`,
+      `<b>Liquidez Alpaca Paper:</b> ${fmtUSD(cash)} disponibles (${pos.length} posiciones abiertas).`
+    ];
+    $('#brief-list').innerHTML = bullets.map(b => `<li>${b}</li>`).join('');
+    renderNotes();
+  }
+
+  function renderNotes() {
+    const box = $('#notes-box');
+    if (!NOTES.length) {
+      box.innerHTML = '<div class="nt" style="margin:0">Sin notas todavía. Haz clic en "Agregar nota".</div>';
+      return;
+    }
+    const clsMap = { Oportunidad: 't-op', Alerta: 't-al', Regla: 't-re', Ejecución: 't-ej' };
+    box.innerHTML = NOTES.map((n, i) => `
+      <div class="matrix-row">
+        <select class="${clsMap[n.type] || 't-op'}" data-ni="${i}" data-nf="type">
+          ${['Oportunidad', 'Alerta', 'Regla', 'Ejecución'].map(o => `<option value="${o}" ${n.type === o ? 'selected' : ''}>${o}</option>`).join('')}
+        </select>
+        <input type="text" placeholder="Ticker" value="${esc(n.ticker || '')}" data-ni="${i}" data-nf="ticker">
+        <input type="text" placeholder="Nota o plan…" value="${esc(n.note || '')}" data-ni="${i}" data-nf="note">
+        <input type="date" value="${esc(n.date || '')}" data-ni="${i}" data-nf="date">
+        <button type="button" class="del-x" data-ndel="${i}" title="Eliminar">${SVG.x}</button>
+      </div>
+    `).join('');
+  }
+
+  function renderWatchlistBars() {
+    const scan = STATUS.scanner || [];
+    $('#wl-bot').innerHTML = scan.map(it => {
+      const on = ACTIVE_RES.label === it.ticker;
+      return `<button type="button" class="wl-pill ${on ? 'on' : ''}" data-open-bot="${esc(it.ticker)}">
+        ${it.setup_ok ? '<span class="dot ok"></span>' : ''}${esc(it.ticker)}
+      </button>`;
+    }).join('');
+
+    $('#wl-custom').innerHTML = WATCHLIST.map((w, i) => {
+      const on = ACTIVE_RES.label === w.label;
+      return `<span class="wl-pill ${on ? 'on' : ''}" data-open-wl="${i}">
+        <span>${esc(w.label)}</span>
+        <span class="rm" data-rm-wl="${i}" title="Quitar">${SVG.x}</span>
+      </span>`;
+    }).join('');
+  }
+
+  function renderScannerTable() {
+    const q = ($('#scan-q').value || '').trim().toUpperCase();
+    let list = [...(STATUS.scanner || [])].sort((a, b) => b.rs_20d_pct - a.rs_20d_pct);
+    if (SCAN_SEC !== 'ALL') list = list.filter(x => x.sector === SCAN_SEC);
+    if (q) list = list.filter(x => x.ticker.toUpperCase().includes(q) || x.sector.toUpperCase().includes(q));
+    const maxRs = Math.max(5, ...list.map(x => Math.abs(Number(x.rs_20d_pct || 0))));
+
+    $('#scan-tbody').innerHTML = list.map(it => {
+      const sel = ACTIVE_RES.label === it.ticker;
+      const rs = Number(it.rs_20d_pct || 0);
+      const w = Math.min(50, (Math.abs(rs) / maxRs) * 50);
+      const left = rs >= 0 ? 50 : 50 - w;
+      return `
+        <tr class="clk ${sel ? 'sel' : ''}" data-scan-tk="${esc(it.ticker)}">
+          <td><b>${esc(it.ticker)}</b></td>
+          <td style="color:var(--mut);font-size:12px">${esc(it.sector)}</td>
+          <td>$${Number(it.close).toFixed(2)}</td>
+          <td>${Number(it.rsi).toFixed(1)}</td>
+          <td>
+            <div class="rs-wrap">
+              <span style="font-weight:600;color:${rs >= 0 ? 'var(--ok)' : 'var(--bd)'}">${rs > 0 ? '+' : ''}${rs.toFixed(1)}%</span>
+              <div class="rs-track"><div class="rs-mid"></div><div class="rs-fill" style="left:${left}%;width:${w}%;background:${rs >= 0 ? 'var(--ok)' : 'var(--bd)'}"></div></div>
+            </div>
+          </td>
+          <td><span class="st-pill ${it.setup_ok ? 'ok' : ''}" style="padding:2px 7px">${it.setup_ok ? 'SI' : 'NO'}</span></td>
+          <td style="color:var(--bd)">$${Number(it.sl_est).toFixed(2)}</td>
+          <td style="color:var(--ok)">$${Number(it.tp_est).toFixed(2)}</td>
+        </tr>`;
+    }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--mut);padding:18px">Sin resultados.</td></tr>';
+  }
+
+  function fillSizerFromItem(item) {
+    $('#sim-tk').value = item.ticker;
+    $('#sim-en').value = Number(item.close).toFixed(2);
+    $('#sim-sl').value = Number(item.sl_est).toFixed(2);
+    $('#sim-tp').value = Number(item.tp_est).toFixed(2);
+    calcSizer();
+  }
+
+  function calcSizer() {
+    const cap = Math.max(0, parseFloat($('#sim-cap').value) || 0);
+    const en = Math.max(0.01, parseFloat($('#sim-en').value) || 0);
+    const sl = Math.max(0, parseFloat($('#sim-sl').value) || 0);
+    const tp = Math.max(0, parseFloat($('#sim-tp').value) || 0);
+    const rkPct = Math.max(0.1, parseFloat($('#sim-rk').value) || 1.5) / 100;
+    const mwPct = Math.max(1, parseFloat($('#sim-mw').value) || 30) / 100;
+
+    const limPx = en * 1.015;
+    const riskU = Math.max(0.01, en - sl);
+    const qty = Math.max(0, Math.floor(Math.min((cap * rkPct) / riskU, (cap * mwPct) / limPx)));
+    const inv = qty * en;
+    const maxRisk = qty * riskU;
+    const gain = qty * Math.max(0, tp - en);
+    const rr = riskU > 0 ? Math.max(0, tp - en) / riskU : 0;
+
+    $('#so-qty').textContent = `${qty} acc`;
+    $('#so-lim').textContent = `Lím +1.5%: $${limPx.toFixed(2)}`;
+    $('#so-inv').textContent = fmtUSD(inv);
+    $('#so-pct').textContent = cap > 0 ? `${((inv / cap) * 100).toFixed(1)}% del capital` : '0%';
+    $('#so-risk').textContent = `-${fmtUSD(maxRisk)}`;
+    $('#so-rpct').textContent = cap > 0 ? `${((maxRisk / cap) * 100).toFixed(2)}% capital` : '0%';
+    $('#so-gain').textContent = `+${fmtUSD(gain)}`;
+    $('#so-rr').textContent = `Ratio R:R ${rr.toFixed(2)}`;
+  }
+
+  /* ==================== TAB 3: PORTAFOLIO GBM+ (EXACT BREAK-EVEN MATH) ==================== */
+  function renderGbm() {
+    $('#gbm-mx').value = GBM.mxCash;
+    $('#gbm-us').value = GBM.usCash;
+    $('#gbm-fx').value = GBM.fx;
+
+    let posMxn = 0;
+    GBM.positions.forEach(p => {
+      const val = Number(p.qty || 0) * Number(p.cost || 0);
+      posMxn += p.cur === 'USD' ? val * Number(GBM.fx || 20) : val;
+    });
+    const totMxn = Number(GBM.mxCash || 0) + (Number(GBM.usCash || 0) * Number(GBM.fx || 20)) + posMxn;
+    $('#gbm-tot-mxn').textContent = fmtMXN(totMxn);
+    $('#gbm-traps-cnt').textContent = GBM.traps.filter(t => t.status !== 'Ejecutado' && t.status !== 'Congelada').length;
+
+    $('#gbm-pos-tbody').innerHTML = GBM.positions.map((p, i) => `
+      <tr>
+        <td><input class="tbl-inp" style="font-weight:600;width:86px" value="${esc(p.ticker)}" data-gp="${i}" data-f="ticker"></td>
+        <td><input class="tbl-inp" style="width:210px" value="${esc(p.role)}" data-gp="${i}" data-f="role"></td>
+        <td><input type="number" step="any" class="tbl-inp" style="width:74px;text-align:right" value="${esc(p.qty)}" data-gp="${i}" data-f="qty"></td>
+        <td><input type="number" step="any" class="tbl-inp" style="width:84px;text-align:right" value="${esc(p.cost)}" data-gp="${i}" data-f="cost"></td>
+        <td>
+          <select class="tbl-inp" style="width:68px" data-gp="${i}" data-f="cur">
+            <option value="MXN" ${p.cur === 'MXN' ? 'selected' : ''}>MXN</option>
+            <option value="USD" ${p.cur === 'USD' ? 'selected' : ''}>USD</option>
+          </select>
+        </td>
+        <td>
+          <select class="tbl-inp" style="width:120px" data-gp="${i}" data-f="status">
+            ${['Acumulación', 'Mantener', 'Toma Ganancias', 'Congelada'].map(s => `<option value="${s}" ${p.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+        </td>
+        <td>
+          <div style="display:inline-flex;gap:5px;align-items:center">
+            <button type="button" class="ch sm" data-jump-tv="${esc(p.ticker)}">${SVG.chart}<span>Gráfica</span></button>
+            <button type="button" class="del-x" data-del-gp="${i}" title="Eliminar">${SVG.trash}</button>
+          </div>
+        </td>
+      </tr>`).join('');
+
+    const trapStatuses = ['Oportunidad', 'DCA Limitada', 'Esperando Piso', 'Vigilar', 'Congelada', 'Ejecutado'];
+    $('#gbm-trap-tbody').innerHTML = GBM.traps.map((t, i) => `
+      <tr>
+        <td><input class="tbl-inp" style="font-weight:600;width:86px" value="${esc(t.ticker)}" data-gt="${i}" data-f="ticker"></td>
+        <td><input type="number" step="any" class="tbl-inp" style="width:84px;text-align:right" value="${esc(t.target)}" data-gt="${i}" data-f="target"></td>
+        <td>
+          <select class="tbl-inp" style="width:68px" data-gt="${i}" data-f="cur">
+            <option value="MXN" ${t.cur === 'MXN' ? 'selected' : ''}>MXN</option>
+            <option value="USD" ${t.cur === 'USD' ? 'selected' : ''}>USD</option>
+          </select>
+        </td>
+        <td><input type="number" step="any" class="tbl-inp" style="width:86px;text-align:right" value="${esc(t.budget)}" data-gt="${i}" data-f="budget"></td>
+        <td>
+          <select class="tbl-inp" style="width:126px;font-weight:600" data-gt="${i}" data-f="status">
+            ${trapStatuses.map(s => `<option value="${s}" ${t.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+        </td>
+        <td><input class="tbl-inp" style="width:230px" value="${esc(t.note)}" data-gt="${i}" data-f="note"></td>
+        <td>
+          <div style="display:inline-flex;gap:5px;align-items:center">
+            <button type="button" class="ch sm on" data-sim-trap="${i}">${SVG.calc}<span>Simular</span></button>
+            <button type="button" class="ch sm" data-jump-tv="${esc(t.ticker)}">${SVG.chart}<span>Gráfica</span></button>
+            <button type="button" class="del-x" data-del-gt="${i}" title="Eliminar">${SVG.trash}</button>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  function calcGbmOrder() {
+    const budMxn = Math.max(0, parseFloat($('#gc-bud').value) || 0);
+    const limitPrice = Math.max(0.01, parseFloat($('#gc-px').value) || 0);
+    const fx = Math.max(1, Number(GBM.fx || 20));
+    const breakEven = limitPrice * (1.0029 / 0.9971);
+
+    if (GBM_CALC_MODE === 'mx') {
+      const qty = Math.floor(budMxn / (limitPrice * 1.0029));
+      const subtotal = qty * limitPrice;
+      const commBuy = subtotal * 0.0029;
+      const totalCost = subtotal + commBuy;
+      const remaining = Math.max(0, budMxn - totalCost);
+
+      $('#gc-bud-lbl').textContent = 'Presupuesto (MXN)';
+      $('#gc-px-lbl').textContent = 'Precio Límite (MXN)';
+      $('#gc-qty-lbl').textContent = 'Títulos exactos';
+      $('#gc-qty').textContent = `${qty} títulos`;
+      $('#gc-sub').textContent = `Subtotal: $${subtotal.toFixed(2)} MXN`;
+      $('#gc-fee').textContent = `$${commBuy.toFixed(2)} MXN`;
+      $('#gc-fee-det').textContent = `0.25% + IVA = 0.29%`;
+      $('#gc-tot').textContent = `$${totalCost.toFixed(2)} MXN`;
+      $('#gc-rem').textContent = `Sobrante: $${remaining.toFixed(2)} MXN`;
+      $('#gc-be').textContent = `$${breakEven.toFixed(2)} MXN`;
+    } else {
+      const budgetUsd = budMxn / fx;
+      const commBuyUsd = budgetUsd * (0.0029 / 1.0029);
+      const netUsd = Math.max(0, budgetUsd - commBuyUsd);
+      const shares = netUsd / limitPrice;
+
+      $('#gc-bud-lbl').textContent = `Presupuesto (MXN · TC ${fx.toFixed(2)})`;
+      $('#gc-px-lbl').textContent = 'Precio Límite (USD)';
+      $('#gc-qty-lbl').textContent = 'Fracción estimada';
+      $('#gc-qty').textContent = `${shares.toFixed(4)} acc`;
+      $('#gc-sub').textContent = `Neto: $${netUsd.toFixed(2)} USD`;
+      $('#gc-fee').textContent = `$${commBuyUsd.toFixed(3)} USD`;
+      $('#gc-fee-det').textContent = `Equiv. $${budgetUsd.toFixed(2)} USD`;
+      $('#gc-tot').textContent = `$${budgetUsd.toFixed(2)} USD`;
+      $('#gc-rem').textContent = `100% asignado en fracción`;
+      $('#gc-be').textContent = `$${breakEven.toFixed(2)} USD`;
+    }
+  }
+
+  /* ==================== TAB 4: POSICIONES Y RIESGO ==================== */
+  function renderRisk() {
+    const pos = Array.isArray(STATUS.open_positions) ? STATUS.open_positions : [];
+    $('#risk-pos-pill').textContent = `${pos.length} / 4 activas`;
+    const body = $('#risk-pos-body');
+    if (!pos.length) {
+      body.innerHTML = `<div class="calm-empty"><span class="dot ok"></span><span><b>Sin posiciones abiertas</b> · 100% en efectivo protegido (${fmtUSD(STATUS.account?.cash || 0)}).</span></div>`;
+    } else {
+      body.innerHTML = `<div class="tbl-scr"><table class="utb">
+        <thead><tr><th>Ticker</th><th>Cant.</th><th>Entrada</th><th>Precio</th><th>P&amp;L $</th><th>P&amp;L %</th><th>SL</th><th>TP</th><th>Trailing</th></tr></thead>
+        <tbody>${pos.map(p => {
+          const pl = Number(p.pnl_usd || 0), plp = Number(p.pnl_pct || 0);
+          const tr = BOT_STATE?.positions_meta?.[p.symbol]?.trail_on;
+          return `<tr>
+            <td><b>${esc(p.symbol)}</b></td><td>${esc(p.qty)}</td><td>$${Number(p.entry).toFixed(2)}</td><td>$${Number(p.price).toFixed(2)}</td>
+            <td style="font-weight:600;color:${pl >= 0 ? 'var(--ok)' : 'var(--bd)'}">${pl >= 0 ? '+' : ''}${fmtUSD(pl)}</td>
+            <td style="font-weight:600;color:${plp >= 0 ? 'var(--ok)' : 'var(--bd)'}">${plp >= 0 ? '+' : ''}${plp.toFixed(2)}%</td>
+            <td style="color:var(--bd)">$${Number(p.sl || 0).toFixed(2)}</td><td style="color:var(--ok)">$${Number(p.tp || 0).toFixed(2)}</td>
+            <td><span class="st-pill ${tr ? 'ok' : ''}">${tr ? 'Activo' : 'Inicial'}</span></td>
+          </tr>`;
+        }).join('')}</tbody></table></div>`;
+    }
+
+    $('#risk-state-pill').textContent = BOT_STATE ? 'bot_state.json en vivo' : 'Sin bot_state.json';
+    $('#risk-state-pill').className = `st-pill ${BOT_STATE ? 'ok' : ''}`;
+
+    const ath = BOT_STATE?.all_time_peak ?? STATUS.account?.equity ?? 0;
+    const dd = Math.abs(Number(STATUS.account?.drawdown_pct || 0));
+    const cb = Boolean(STATUS.account?.cb_active || BOT_STATE?.cb_active);
+    const rec = Boolean(STATUS.account?.recovery_mode || BOT_STATE?.recovery_mode);
+    const racha = Number(BOT_STATE?.racha_perdidas || 0);
+
+    $('#risk-state-grid').innerHTML = `
+      <div class="sim-box"><small>Pico Histórico</small><b>${fmtUSD(ath)}</b><span>Referencia ATH</span></div>
+      <div class="sim-box"><small>Drawdown vs -12%</small><b style="color:${dd >= 8 ? 'var(--bd)' : 'var(--ok)'}">-${dd.toFixed(2)}%</b><div class="track" style="margin-top:6px"><div class="fill ${dd >= 8 ? 'bd' : dd >= 4 ? 'wr' : 'ok'}" style="width:${Math.min(100, (dd / 12) * 100)}%"></div></div></div>
+      <div class="sim-box"><small>Circuit Breaker</small><b style="color:${cb ? 'var(--bd)' : 'var(--ok)'}">${cb ? 'ACTIVO' : 'Inactivo'}</b><span>${cb ? 'Hasta ' + (BOT_STATE?.cb_until_date || '—') : 'Operación normal'}</span></div>
+      <div class="sim-box"><small>Modo de Riesgo</small><b>${rec ? '50% Riesgo' : '100% Riesgo'}</b><span>Recuperación tras CB</span></div>
+      <div class="sim-box"><small>Racha de Pérdidas</small><b>${racha} / 3</b><span>Freno preventivo a las 3</span></div>`;
+
+    const cds = Object.entries(BOT_STATE?.cooldowns || {}).filter(([, d]) => d >= (STATUS.market_date || ''));
+    $('#risk-cd-box').innerHTML = cds.length
+      ? '<b>Cooldowns activos:</b> ' + cds.map(([k, v]) => `${esc(k)} (hasta ${esc(v)})`).join(' · ')
+      : 'Sin activos en pausa por cooldown.';
+
+    const evs = Array.isArray(STATUS.events) ? STATUS.events : [];
+    $('#risk-ev-cnt').textContent = `${evs.length} evento${evs.length === 1 ? '' : 's'}`;
+    $('#risk-ev-list').innerHTML = evs.length
+      ? evs.map(e => `<li><span class="dot ok" style="margin-top:6px"></span><span>${esc(e)}</span></li>`).join('')
+      : '<li><span class="dot" style="background:var(--mut);margin-top:6px"></span><span>Sin eventos nuevos registrados hoy.</span></li>';
+  }
+
+  function renderHistoryChart() {
+    const cv = $('#hist-chart');
+    if (!cv) return;
+    if (HIST_CHART) { HIST_CHART.destroy(); HIST_CHART = null; }
+
+    const merged = getMergedHistory();
+    const pts = merged.length ? merged : [{
+      date: STATUS.market_date || 'Hoy',
+      equity: Number(STATUS.account?.equity || 100000),
+      vix: Number(STATUS.macro?.vix || 24.61)
+    }];
+
+    const pill = $('#hist-src-pill');
+    if (pts.length <= 1) {
+      pill.textContent = '1 sesión registrada · la curva continua se trazará automáticamente tras cada corrida de las 7:00 PM';
+      pill.className = 'st-pill wr';
+    } else {
+      pill.textContent = CLOUD_HISTORY.length ? `Historial en la nube (${pts.length} sesiones)` : `Historial local (${pts.length} sesiones)`;
+      pill.className = 'st-pill ok';
+    }
+
+    Chart.defaults.color = col('--mut');
+    Chart.defaults.borderColor = col('--ln');
+    Chart.defaults.font.family = 'Inter,system-ui,sans-serif';
+
+    const ctx = cv.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 0, 260);
+    grad.addColorStop(0, CFG.theme === 'dark' ? 'rgba(98,152,220,0.22)' : 'rgba(36,52,71,0.12)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+    HIST_CHART = new Chart(cv, {
+      type: 'line',
+      data: {
+        labels: pts.map(p => p.date),
+        datasets: [
+          {
+            label: 'Capital (USD)',
+            data: pts.map(p => p.equity),
+            borderColor: col('--d1'),
+            backgroundColor: grad,
+            fill: true,
+            tension: 0.3,
+            borderWidth: 2.2,
+            yAxisID: 'y',
+            pointRadius: pts.length <= 2 ? 6 : (pts.length > 35 ? 0 : 4)
+          },
+          {
+            label: 'Índice VIX',
+            data: pts.map(p => p.vix),
+            borderColor: col('--bd'),
+            borderDash: [5, 4],
+            tension: 0.3,
+            borderWidth: 1.8,
+            yAxisID: 'y1',
+            pointRadius: pts.length <= 2 ? 6 : (pts.length > 35 ? 0 : 3.5)
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        scales: {
+          x: { grid: { display: false } },
+          y: { position: 'left', ticks: { callback: v => '$' + Number(v).toLocaleString() } },
+          y1: { position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'VIX' } }
+        }
+      }
+    });
+  }
+
+  /* ==================== EVENT BINDINGS ==================== */
+  $('#btn-theme').addEventListener('click', () => applyTheme(CFG.theme === 'dark' ? 'light' : 'dark', true));
+  $('#btn-sync').addEventListener('click', () => syncAll(false));
+
+  // Connections Modal
+  function openGhModal() {
+    $('#m-repo').value = CFG.repo || 'Charlyyy46/quant-bot';
+    $('#m-branch').value = CFG.branch || 'main';
+    $('#m-token').value = CFG.token || '';
+    $('#m-gemini').value = CFG.geminiKey || '';
+    $('#m-autoai').checked = CFG.autoAi !== false;
+    $('#m-fb').hidden = true;
+    $('#gh-modal').hidden = false;
+  }
+  $('#btn-gh').addEventListener('click', openGhModal);
+  $('#hd-status').addEventListener('click', openGhModal);
+  $('#gh-close').addEventListener('click', () => { $('#gh-modal').hidden = true; });
+  $('#gh-modal').addEventListener('click', e => { if (e.target.id === 'gh-modal') $('#gh-modal').hidden = true; });
+  $('#m-eye').addEventListener('click', () => { const i = $('#m-token'); i.type = i.type === 'password' ? 'text' : 'password'; $('#m-eye').textContent = i.type === 'password' ? 'Ver' : 'Ocultar'; });
+  $('#m-geye').addEventListener('click', () => { const i = $('#m-gemini'); i.type = i.type === 'password' ? 'text' : 'password'; $('#m-geye').textContent = i.type === 'password' ? 'Ver' : 'Ocultar'; });
+
+  $('#m-test').addEventListener('click', async () => {
+    const fb = $('#m-fb');
+    fb.className = 'fb-msg ok'; fb.textContent = 'Probando conexión con GitHub…'; fb.hidden = false;
+    try {
+      const d = await fetchGhFile($('#m-repo').value, $('#m-branch').value, 'bot_status.json', $('#m-token').value);
+      fb.textContent = `Conexión exitosa. Sesión ${d.market_date || 'OK'} (${(d.scanner || []).length} activos).`;
+    } catch (e) {
+      fb.className = 'fb-msg bd'; fb.textContent = e.message;
+    }
+  });
+
+  $('#m-save').addEventListener('click', async () => {
+    CFG.repo = $('#m-repo').value.trim();
+    CFG.branch = $('#m-branch').value.trim() || 'main';
+    CFG.token = $('#m-token').value.trim();
+    CFG.geminiKey = $('#m-gemini').value.trim();
+    CFG.autoAi = $('#m-autoai').checked;
+    saveCfg();
+    let ok = true;
+    if (CFG.token) ok = await syncAll(true);
+    else if (CFG.geminiKey && CFG.autoAi) runRadarAi(true);
+    if (ok) { $('#gh-modal').hidden = true; flash('Conexiones guardadas'); }
+    else { const fb = $('#m-fb'); fb.className = 'fb-msg bd'; fb.textContent = 'No se pudo conectar con GitHub. Revisa el token y Contents: Read-only.'; fb.hidden = false; }
+  });
+
+  $('#m-disc').addEventListener('click', () => {
+    CFG.token = ''; CFG.geminiKey = ''; saveCfg(); CONN_LIVE = false; STATUS = structuredClone(DEMO_STATUS); BOT_STATE = null; CLOUD_HISTORY = []; AI_DATA = null;
+    renderAll(); $('#gh-modal').hidden = true; flash('Desconectado · Modo Demo');
+  });
+
+  // Run Bot Modal
+  $('#btn-run-bot').addEventListener('click', () => { $('#run-fb').hidden = true; $('#run-modal').hidden = false; });
+  $('#run-close').addEventListener('click', () => { $('#run-modal').hidden = true; });
+  $('#run-cancel').addEventListener('click', () => { $('#run-modal').hidden = true; });
+  $('#run-modal').addEventListener('click', e => { if (e.target.id === 'run-modal') $('#run-modal').hidden = true; });
+  $('#run-go').addEventListener('click', () => triggerWorkflow($('#run-modo').value));
+
+  // Radar IA Express Events
+  $('#btn-ai-run').addEventListener('click', () => runRadarAi(true));
+  $('#btn-ai-ask').addEventListener('click', askMentorAi);
+  $('#ai-ask-inp').addEventListener('keydown', e => { if (e.key === 'Enter') askMentorAi(); });
+  $('#ai-picks').addEventListener('click', e => {
+    const tvBtn = e.target.closest('[data-ai-tv]');
+    if (tvBtn) { openSymbol(tvBtn.dataset.aiTv); goTab('v-scan'); return; }
+    const simBtn = e.target.closest('[data-ai-sim]');
+    if (simBtn) {
+      const data = AI_DATA || buildQuantFallbackAi();
+      const p = data.picks?.[+simBtn.dataset.aiSim];
+      if (!p) return;
+      if (p.market === 'GBM+') {
+        GBM_CALC_MODE = p.cur === 'MXN' ? 'mx' : 'us';
+        $$('#seg-gbm-calc button').forEach(b => b.classList.toggle('on', b.dataset.gc === GBM_CALC_MODE));
+        $('#gc-bud').value = Number(p.budget_suggested || 200);
+        $('#gc-px').value = Number(p.entry_ref || 1);
+        calcGbmOrder();
+        goTab('v-gbm');
+        $('#gbm-calc-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        openSymbol(p.ticker);
+        $('#sim-tk').value = p.ticker;
+        $('#sim-en').value = Number(p.entry_ref || 0).toFixed(2);
+        $('#sim-sl').value = Number(p.stop_or_support || 0).toFixed(2);
+        $('#sim-tp').value = Number(p.target_tp || 0).toFixed(2);
+        calcSizer();
+        goTab('v-scan');
+        $('#sizer-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  });
+
+  // Overview clicks
+  $('#card-goto-risk').addEventListener('click', () => goTab('v-risk'));
+  $('#card-leader').addEventListener('click', () => { openSymbol($('#card-leader').dataset.tk || 'GLD'); goTab('v-scan'); });
+  $('#btn-copy-brief').addEventListener('click', () => {
+    const lines = [`QUANT v4.3 · LECTURA EJECUTIVA (${STATUS.market_date || '—'})`];
+    $$('#brief-list li').forEach(li => lines.push('- ' + li.textContent.trim()));
+    copyText(lines.join('\n'), 'Resumen copiado');
+  });
+
+  // Operator Notes
+  $('#btn-add-note').addEventListener('click', () => {
+    NOTES.unshift({ type: 'Oportunidad', ticker: ACTIVE_RES.label, note: '', date: new Date().toISOString().slice(0, 10) });
+    saveNotes(); renderNotes();
+  });
+  $('#notes-box').addEventListener('input', e => {
+    const i = e.target.dataset.ni, f = e.target.dataset.nf;
+    if (i === undefined || !f) return;
+    NOTES[+i][f] = e.target.value;
+    saveNotes();
+    if (f === 'type') renderNotes();
+  });
+  $('#notes-box').addEventListener('click', e => {
+    const b = e.target.closest('[data-ndel]');
+    if (!b) return;
+    NOTES.splice(+b.dataset.ndel, 1); saveNotes(); renderNotes();
+  });
+
+  // Watchlist & TV Controls
+  $('#wl-bot').addEventListener('click', e => { const b = e.target.closest('[data-open-bot]'); if (b) openSymbol(b.dataset.openBot); });
+  $('#wl-custom').addEventListener('click', e => {
+    const rm = e.target.closest('[data-rm-wl]');
+    if (rm) { e.stopPropagation(); WATCHLIST.splice(+rm.dataset.rmWl, 1); saveWl(); renderWatchlistBars(); return; }
+    const p = e.target.closest('[data-open-wl]');
+    if (p) { const w = WATCHLIST[+p.dataset.openWl]; if (w) openSymbol(w.key, w.label); }
+  });
+  function addFreeTicker() {
+    const raw = ($('#inp-add-tk').value || '').trim().toUpperCase();
+    if (!raw) return;
+    const res = resolveSymbol(raw);
+    if (!WATCHLIST.some(w => w.label === res.label)) {
+      WATCHLIST.push({ key: raw, label: res.label });
+      saveWl();
+    }
+    $('#inp-add-tk').value = '';
+    openSymbol(raw, res.label);
+  }
+  $('#btn-add-tk').addEventListener('click', addFreeTicker);
+  $('#inp-add-tk').addEventListener('keydown', e => { if (e.key === 'Enter') addFreeTicker(); });
+
+  $('#seg-tf').addEventListener('click', e => {
+    const b = e.target.closest('button[data-tf]');
+    if (!b) return;
+    ACTIVE_TF = b.dataset.tf;
+    $$('#seg-tf button').forEach(x => x.classList.toggle('on', x === b));
+    ensureTradingView(false);
+  });
+  $('#btn-tv-ind').addEventListener('click', e => {
+    TV_IND_ON = !TV_IND_ON;
+    e.currentTarget.classList.toggle('on', TV_IND_ON);
+    ensureTradingView(false);
+  });
+  $('#btn-tv-fs').addEventListener('click', openFsTv);
+  $('#mx-tv-close').addEventListener('click', closeFsTv);
+
+  // Scanner & Sizer
+  $('#seg-sec').addEventListener('click', e => {
+    const b = e.target.closest('button[data-s]');
+    if (!b) return;
+    SCAN_SEC = b.dataset.s;
+    $$('#seg-sec button').forEach(x => x.classList.toggle('on', x === b));
+    renderScannerTable();
+  });
+  $('#scan-q').addEventListener('input', renderScannerTable);
+  $('#scan-tbody').addEventListener('click', e => { const tr = e.target.closest('tr[data-scan-tk]'); if (tr) openSymbol(tr.dataset.scanTk); });
+  ['sim-cap', 'sim-en', 'sim-sl', 'sim-tp', 'sim-rk', 'sim-mw'].forEach(id => $('#' + id).addEventListener('input', calcSizer));
+  $('#sim-pre-paper').addEventListener('click', () => { $('#sim-cap').value = Number(STATUS.account?.equity || 100000).toFixed(2); calcSizer(); });
+  $('#sim-pre-10k').addEventListener('click', () => { $('#sim-cap').value = '10000'; calcSizer(); });
+  $('#sim-pre-custom').addEventListener('click', () => { $('#sim-cap').focus(); $('#sim-cap').select(); });
+
+  // GBM+ Events
+  ['gbm-mx', 'gbm-us', 'gbm-fx'].forEach(id => {
+    $('#' + id).addEventListener('input', () => {
+      GBM.mxCash = parseFloat($('#gbm-mx').value) || 0;
+      GBM.usCash = parseFloat($('#gbm-us').value) || 0;
+      GBM.fx = parseFloat($('#gbm-fx').value) || 20;
+      saveGbm(); renderGbm(); calcGbmOrder();
+    });
+  });
+  $('#btn-add-gbm-pos').addEventListener('click', () => {
+    GBM.positions.push({ ticker: 'NUEVO', role: 'Trading MX', qty: 1, cost: 0, cur: 'MXN', status: 'Acumulación' });
+    saveGbm(); renderGbm();
+  });
+  $('#btn-add-gbm-trap').addEventListener('click', () => {
+    GBM.traps.push({ ticker: 'NUEVO', target: 0, cur: 'MXN', budget: 150, status: 'Vigilar', note: '' });
+    saveGbm(); renderGbm();
+  });
+  $('#v-gbm').addEventListener('input', e => {
+    const gp = e.target.dataset.gp, gt = e.target.dataset.gt, f = e.target.dataset.f;
+    if (gp !== undefined && f) { GBM.positions[+gp][f] = e.target.type === 'number' ? parseFloat(e.target.value) || 0 : e.target.value; saveGbm(); }
+    if (gt !== undefined && f) { GBM.traps[+gt][f] = e.target.type === 'number' ? parseFloat(e.target.value) || 0 : e.target.value; saveGbm(); }
+  });
+  $('#v-gbm').addEventListener('click', e => {
+    const j = e.target.closest('[data-jump-tv]');
+    if (j) { openSymbol(j.dataset.jumpTv); goTab('v-scan'); return; }
+    const s = e.target.closest('[data-sim-trap]');
+    if (s) {
+      const t = GBM.traps[+s.dataset.simTrap];
+      if (!t) return;
+      GBM_CALC_MODE = t.cur === 'MXN' ? 'mx' : 'us';
+      $$('#seg-gbm-calc button').forEach(b => b.classList.toggle('on', b.dataset.gc === GBM_CALC_MODE));
+      $('#gc-bud').value = Number(t.budget || 200);
+      $('#gc-px').value = Number(t.target || 1);
+      calcGbmOrder();
+      $('#gbm-calc-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const dp = e.target.closest('[data-del-gp]');
+    if (dp) { GBM.positions.splice(+dp.dataset.delGp, 1); saveGbm(); renderGbm(); return; }
+    const dt = e.target.closest('[data-del-gt]');
+    if (dt) { GBM.traps.splice(+dt.dataset.delGt, 1); saveGbm(); renderGbm(); }
+  });
+
+  $('#seg-gbm-calc').addEventListener('click', e => {
+    const b = e.target.closest('button[data-gc]');
+    if (!b) return;
+    GBM_CALC_MODE = b.dataset.gc;
+    $$('#seg-gbm-calc button').forEach(x => x.classList.toggle('on', x === b));
+    calcGbmOrder();
+  });
+  ['gc-bud', 'gc-px'].forEach(id => $('#' + id).addEventListener('input', calcGbmOrder));
+  $('#chk-list').addEventListener('change', () => {
+    const n = $$('.fomo-chk:checked').length;
+    $('#chk-pill').textContent = `${n} / 3`;
+    $('#chk-pill').className = `st-pill ${n === 3 ? 'ok' : ''}`;
+    $('#chk-ready').hidden = n !== 3;
+    $('#chk-msg').hidden = n === 3;
+  });
+
+  // Export CSV & Full Backup (Never exports PAT or Gemini Key!)
+  $('#btn-exp-csv').addEventListener('click', () => {
+    const pts = getMergedHistory();
+    const csv = 'date,equity,cash,drawdown_pct,vix,amplitud_pct,semaphore\n' + pts.map(p => `${p.date},${p.equity},${p.cash || ''},${p.drawdown_pct || 0},${p.vix},${p.amplitud_pct || 0},${p.semaphore || ''}`).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = `quant-v43-history-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    flash('CSV exportado');
+  });
+
+  $('#btn-exp-json').addEventListener('click', () => {
+    const payload = { version: 'quant-v4.3', exported_at: new Date().toISOString(), notes: NOTES, watchlist: WATCHLIST, gbm: GBM, local_history: LOCAL_HISTORY };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+    a.download = `quant-v43-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    flash('Respaldo exportado');
+  });
+  $('#btn-imp-json').addEventListener('click', () => $('#inp-imp-json').click());
+  $('#inp-imp-json').addEventListener('change', async e => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    try {
+      const o = JSON.parse(await f.text());
+      if (Array.isArray(o.notes)) { NOTES = o.notes; saveNotes(); }
+      if (Array.isArray(o.watchlist)) { WATCHLIST = o.watchlist; saveWl(); }
+      if (o.gbm && Array.isArray(o.gbm.positions)) { GBM = o.gbm; saveGbm(); }
+      if (Array.isArray(o.local_history)) { LOCAL_HISTORY = o.local_history; saveHist(); }
+      renderAll();
+      flash('Respaldo importado');
+    } catch (_) { flash('Archivo de respaldo inválido'); }
+    e.target.value = '';
+  });
+
+  /* ==================== INIT ==================== */
+  window.addEventListener('DOMContentLoaded', () => {
+    applyTheme(CFG.theme || 'light', false);
+    openSymbol('GLD', 'GLD');
+    renderAll();
+    requestAnimationFrame(() => moveNavInd(true));
+    if (CFG.token) syncAll(true);
+    else if (CFG.geminiKey && CFG.autoAi) runRadarAi(false);
+  });
+})();
+</script>
+</body>
+</html>
